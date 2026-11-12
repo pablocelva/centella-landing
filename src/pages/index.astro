@@ -1,7 +1,11 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import ProjectsCarousel from '../components/ProjectsCarousel.astro';
+import ContactBanner from '../components/ContactBanner.astro';
 import { getCollection } from 'astro:content';
+import estudioHeroImg from '../assets/images-estudio/estudio-2.jpeg';
+import { resolveServiceStudioImage } from '../utils/images';
 import styles from './index.module.css';
 
 const allProjects = await getCollection('proyectos');
@@ -11,34 +15,28 @@ const allServices = await getCollection('servicios');
 const activeServices = allServices
   .filter(s => s.data.active !== false)
   .sort((a, b) => a.data.order - b.data.order);
-
-const homeServiceBgMap: Record<string, string> = {
-  'produccion-musical':
-    'https://images.unsplash.com/photo-1701100629891-2f1aae1efed6?q=75&w=760&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-  mezcla:
-    'https://images.unsplash.com/photo-1509310202330-aec5af561c6b?q=75&w=760&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-  'consultoria-sonido':
-    'https://images.unsplash.com/photo-1621619054919-167f2fcf135c?q=75&w=760&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-};
-
-function getHomeServiceBg(id: string): string | undefined {
-  if (homeServiceBgMap[id]) return homeServiceBgMap[id];
-  if (id.includes('produccion')) return homeServiceBgMap['produccion-musical'];
-  if (id.includes('mezcla')) return homeServiceBgMap.mezcla;
-  if (id.includes('consultoria')) return homeServiceBgMap['consultoria-sonido'];
-  return undefined;
-}
 ---
 
 <Layout
   title="Estudio Centella — Producción Musical & Mezcla en Chile"
   description="Estudio de producción musical, mezcla y edición de audio en Santiago, Chile."
-  preconnectUnsplash={true}
 >
   <div class={styles.container}>
     <!-- Bloque 1: Banner Superior Ancho Completo -->
     <section class={styles.heroBanner} aria-labelledby="hero-heading">
-      <div>
+      <Image
+        src={estudioHeroImg}
+        alt=""
+        width={1400}
+        format="webp"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+        class={styles.heroBg}
+      />
+      <span class={styles.heroOverlay} aria-hidden="true"></span>
+
+      <div class={styles.heroContent}>
         <span class={styles.heroTag}>[01] ESTUDIO DE PRODUCCIÓN MUSICAL &amp; MEZCLA</span>
         <h1 id="hero-heading" class={styles.heroTitle}>
           Sonido orgánico, calidez y precisión técnica para tus producciones discográficas.
@@ -69,7 +67,7 @@ function getHomeServiceBg(id: string): string | undefined {
 
       <div class={styles.serviceButtonsGrid}>
         {activeServices.map(servicio => {
-          const bgImage = getHomeServiceBg(servicio.id);
+          const bgImage = resolveServiceStudioImage(servicio.id, servicio.data.image);
           return (
             <a
               href={`/servicios/${servicio.id}`}
@@ -77,13 +75,13 @@ function getHomeServiceBg(id: string): string | undefined {
             >
               {bgImage && (
                 <>
-                  <img
+                  <Image
                     src={bgImage}
                     alt=""
-                    width="760"
-                    height="364"
+                    width={760}
+                    format="webp"
+                    quality={80}
                     loading="lazy"
-                    decoding="async"
                     class={styles.serviceBtnBg}
                   />
                   <span class={styles.serviceBtnOverlay} aria-hidden="true"></span>
@@ -99,13 +97,6 @@ function getHomeServiceBg(id: string): string | undefined {
     </section>
 
     <!-- Bloque 4: Banner CTA Final -->
-    <div class={styles.ctaBanner}>
-      <span class={styles.ctaBannerText}>
-        ¿TIENES UN PROYECTO O ÁLBUM EN PUERTA? Escríbeme para agendar una sesión de evaluación de tu material.
-      </span>
-      <a href="/contacto" class={styles.ctaBannerBtn}>
-        AGENDAR SESIÓN &rarr;
-      </a>
-    </div>
+    <ContactBanner />
   </div>
 </Layout>

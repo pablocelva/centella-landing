@@ -525,42 +525,6 @@
   transform: translateY(-2px);
 }
 
-/* Full Width Bottom Banner */
-.fullBanner {
-  width: 100%;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  padding: 28px 36px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.fullBannerText {
-  font-size: 14px;
-  color: var(--text-main);
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-.ctaLink {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  padding: 10px 20px;
-  border: 1px solid var(--text-main);
-  color: var(--text-main);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.ctaLink:hover {
-  background-color: var(--text-main);
-  color: var(--bg-canvas);
-}
-
 @media (max-width: 960px) {
   .mainSplit {
     grid-template-columns: 1fr;
@@ -569,10 +533,6 @@
     grid-template-columns: 1fr;
     gap: 24px;
     padding: 24px;
-  }
-  .fullBanner {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
 
@@ -612,16 +572,6 @@
 
   .customQuoteRight {
     padding: 20px 16px;
-  }
-
-  .fullBanner {
-    padding: 24px 20px;
-  }
-
-  .ctaLink {
-    width: 100%;
-    text-align: center;
-    box-sizing: border-box;
   }
 }
 

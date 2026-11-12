@@ -3,7 +3,7 @@ title: "Producción Musical"
 number: "01"
 summary: "Transformamos maquetas y conceptos en obras musicales terminadas con identidad sonora propia y rigor técnico."
 tagline: "Producción, composición, arreglos y dirección artística."
-image: "/covers/servicio.jpg"
+image: "/images-estudio/estudio-4.jpeg"
 details:
   - "Dirección artística y conceptual: Definición de la estética, referencias sonoras y lineamientos creativos."
   - "Desarrollo musical y arreglos: Composición y estructuración armónico-rítmica, desarrollo de partes instrumentales y definición de la estructura de la canción."

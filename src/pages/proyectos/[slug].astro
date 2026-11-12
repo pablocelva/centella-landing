@@ -67,7 +67,7 @@ const resolvedCover = resolveCoverImage(data.coverImage);
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">
               {data.serviceBadges.map((badge: { slug: string; label: string }) => (
                 <a
-                  href={`/servicios#${badge.slug}`}
+                  href={`/servicios/${badge.slug}`}
                   style="font-family: var(--font-mono); font-size: 11px; color: var(--text-main); border: 1px solid var(--border-strong); padding: 3px 8px; text-decoration: none;"
                 >
                   {badge.label} &rarr;

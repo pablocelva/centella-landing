@@ -85,12 +85,38 @@
 .customQuoteBox {
   background-color: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
-  padding: 36px;
+  padding: 28px;
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 36px;
+  grid-template-columns: 280px 1.15fr 1fr;
+  gap: 28px;
   align-items: stretch;
   box-sizing: border-box;
+}
+
+.customQuoteImageCol {
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-dark);
+  overflow: hidden;
+  display: flex;
+}
+
+.customQuoteImageLink {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.customQuoteImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--transition-smooth);
+}
+
+.customQuoteBox:hover .customQuoteImage {
+  transform: scale(1.03);
 }
 
 .customQuoteLeft {
@@ -230,61 +256,17 @@
   transform: translateY(-2px);
 }
 
-/* Wireframe Layout (Servicios.png): Full-width Divider Banners */
-.fullBanner {
-  width: 100%;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  padding: 24px 32px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.fullBannerText {
-  font-size: 14px;
-  color: var(--text-main);
-  font-weight: 500;
-}
-
-.fullBannerMeta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-light);
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-
-.ctaLink {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  padding: 8px 16px;
-  border: 1px solid var(--text-main);
-  color: var(--text-main);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.ctaLink:hover {
-  background-color: var(--text-main);
-  color: var(--bg-canvas);
-}
-
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
+  .pairGrid {
+    grid-template-columns: 1fr;
+  }
   .customQuoteBox {
     grid-template-columns: 1fr;
     gap: 24px;
     padding: 24px;
   }
-}
-
-@media (max-width: 800px) {
-  .pairGrid {
-    grid-template-columns: 1fr;
-  }
-  .fullBanner {
-    flex-direction: column;
-    align-items: flex-start;
+  .customQuoteImageCol {
+    max-height: 300px;
   }
 }
 
@@ -323,11 +305,6 @@
   }
   .heroBanner {
     padding: 32px 20px;
-  }
-  .ctaLink {
-    width: 100%;
-    text-align: center;
-    box-sizing: border-box;
   }
   .customQuoteBox {
     padding: 18px 14px;

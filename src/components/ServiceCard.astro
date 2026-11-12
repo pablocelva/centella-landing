@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import { resolveServiceStudioImage } from '../utils/images';
 import styles from './ServiceCard.module.css';
 
 interface Props {
@@ -9,50 +11,68 @@ interface Props {
   summary: string;
   tagline: string;
   details: string[];
+  image?: string;
   hasPlans?: boolean;
 }
 
-const { id, slug, number, title, summary, tagline, details, hasPlans = false } = Astro.props;
+const { id, slug, number, title, summary, tagline, details, image, hasPlans = false } = Astro.props;
 const targetSlug = slug || id;
+const resolvedImage = resolveServiceStudioImage(targetSlug || '', image);
 ---
 
-<article class={styles.card} id={id}>
-  <div class={styles.header}>
-    <span class={styles.number}>[{number}]</span>
-    <span class={styles.tagline}>{tagline}</span>
-  </div>
-
-  <h3 class={styles.title}>
-    {targetSlug ? (
-      <a href={`/servicios/${targetSlug}`} class={styles.titleLink}>
-        {title}
-      </a>
-    ) : (
-      title
-    )}
-  </h3>
-
-  <p class={styles.summary}>{summary}</p>
-
-  <!-- <ul class={styles.detailsList}>
-    {details.map(item => {
-      const colonIndex = item.indexOf(':');
-      const concept = colonIndex !== -1 ? item.slice(0, colonIndex).trim() : item;
-
-      return (
-        <li class={styles.detailItem}>
-          <span class={styles.bullet}></span>
-          <span class={styles.detailText}>{concept}</span>
-        </li>
-      );
-    })}
-  </ul> -->
-
-  {targetSlug && (
-    <div class={styles.footer}>
-      <a href={`/servicios/${targetSlug}`} class={styles.detailLink}>
-        {hasPlans ? '[VER DETALLES Y PLANES →]' : '[VER INFORMACIÓN DETALLADA →]'}
-      </a>
+<article class:list={[styles.card, { [styles.cardWithImage]: Boolean(resolvedImage) }]} id={id}>
+  {resolvedImage && (
+    <div class={styles.imageCol}>
+      {targetSlug ? (
+        <a href={`/servicios/${targetSlug}`} class={styles.imageLink} tabindex="-1" aria-hidden="true">
+          <Image
+            src={resolvedImage}
+            alt={title}
+            width={520}
+            format="webp"
+            quality={80}
+            loading="lazy"
+            class={styles.cardImage}
+          />
+        </a>
+      ) : (
+        <Image
+          src={resolvedImage}
+          alt={title}
+          width={520}
+          format="webp"
+          quality={80}
+          loading="lazy"
+          class={styles.cardImage}
+        />
+      )}
     </div>
   )}
+
+  <div class={styles.contentCol}>
+    <div class={styles.header}>
+      <span class={styles.number}>[{number}]</span>
+      <span class={styles.tagline}>{tagline}</span>
+    </div>
+
+    <h3 class={styles.title}>
+      {targetSlug ? (
+        <a href={`/servicios/${targetSlug}`} class={styles.titleLink}>
+          {title}
+        </a>
+      ) : (
+        title
+      )}
+    </h3>
+
+    <p class={styles.summary}>{summary}</p>
+
+    {targetSlug && (
+      <div class={styles.footer}>
+        <a href={`/servicios/${targetSlug}`} class={styles.detailLink}>
+          {hasPlans ? '[VER DETALLES Y PLANES →]' : '[VER INFORMACIÓN DETALLADA →]'}
+        </a>
+      </div>
+    )}
+  </div>
 </article>

@@ -1,7 +1,10 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
+import ContactBanner from '../../components/ContactBanner.astro';
 import { getCollection } from 'astro:content';
+import { resolveServiceStudioImage } from '../../utils/images';
 import styles from './servicios.module.css';
 
 const allServices = await getCollection('servicios');
@@ -11,6 +14,10 @@ const activeServices = allServices
 
 // Consultoría como servicio principal destacado en jerarquía visual
 const consultoriaService = activeServices.find(s => s.id.includes('consultoria'));
+const consultoriaImg = consultoriaService
+  ? resolveServiceStudioImage(consultoriaService.id, consultoriaService.data.image)
+  : undefined;
+
 // Otros servicios específicos (Producción y Mezcla) para el grid en 2 columnas
 const specificServices = activeServices.filter(s => !s.id.includes('consultoria'));
 ---
@@ -44,6 +51,7 @@ const specificServices = activeServices.filter(s => !s.id.includes('consultoria'
             summary={servicio.data.summary}
             tagline={servicio.data.tagline}
             details={servicio.data.details}
+            image={servicio.data.image}
             hasPlans={Boolean(servicio.data.plans && servicio.data.plans.length > 0)}
           />
         ))}
@@ -59,14 +67,38 @@ const specificServices = activeServices.filter(s => !s.id.includes('consultoria'
         </div>
 
         <article class={styles.customQuoteBox}>
+          {consultoriaImg && (
+            <div class={styles.customQuoteImageCol}>
+              <a
+                href={`/servicios/${consultoriaService.id}`}
+                class={styles.customQuoteImageLink}
+                tabindex="-1"
+                aria-hidden="true"
+              >
+                <Image
+                  src={consultoriaImg}
+                  alt={consultoriaService.data.title}
+                  width={640}
+                  format="webp"
+                  quality={80}
+                  loading="lazy"
+                  class={styles.customQuoteImage}
+                />
+              </a>
+            </div>
+          )}
+
           <div class={styles.customQuoteLeft}>
             <div class={styles.customQuoteHeader}>
               <span class={styles.customQuoteTag}>[PROPUESTA Y PLAN DE TRABAJO A MEDIDA]</span>
+              {/* <span class={styles.customQuoteTag}>[RECOMENDADO]</span> */}
+              {/* <span class={styles.customQuoteTag}>[PROPUESTA Y PLAN DE TRABAJO A MEDIDA / RECOMENDADO]</span> */}
               <h2 id="consultoria-heading" class={styles.customQuoteTitle}>
                 <a href={`/servicios/${consultoriaService.id}`} class={styles.titleLink}>
                   {consultoriaService.data.title}
                 </a>
               </h2>
+              <span class={styles.customQuoteTag}>[RECOMENDADO]</span>
             </div>
 
             <p class={styles.customQuoteText}>
@@ -103,13 +135,6 @@ const specificServices = activeServices.filter(s => !s.id.includes('consultoria'
     )}
 
     <!-- Banner Ancho Completo CTA -->
-    <div class={styles.fullBanner}>
-      <span class={styles.fullBannerText}>
-        ¿TIENES UN PROYECTO O ÁLBUM EN PUERTA? Escríbeme para agendar una sesión de evaluación de tu material.
-      </span>
-      <a href="/contacto" class={styles.ctaLink}>
-        AGENDAR SESIÓN &rarr;
-      </a>
-    </div>
+    <ContactBanner />
   </div>
 </Layout>

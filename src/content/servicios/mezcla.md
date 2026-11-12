@@ -3,7 +3,7 @@ title: "Mezcla"
 number: "02"
 summary: "Proceso creativo que busca potenciar la identidad sonora de una canción, dando equilibrio, profundidad y carácter a sus elementos."
 tagline: "Equilibrio, profundidad, espacialidad y carácter sonoro."
-image: "/covers/servicio.jpg"
+image: "/images-estudio/estudio-3.jpeg"
 details:
   - "Reunión presencial: El trabajo comienza con una reunión presencial para conversar sobre los conceptos artísticos, las referencias y la dirección sonora del proyecto, buscando desarrollar una mezcla que refleje su intención e identidad."
   - "Balance y planos sonoros: Ecualización, balance dinámico y espacialidad para dar claridad, profundidad y pegada a cada elemento."

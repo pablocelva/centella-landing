@@ -2,8 +2,9 @@
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import ProjectsCarousel from '../../components/ProjectsCarousel.astro';
+import ContactBanner from '../../components/ContactBanner.astro';
 import { getCollection, render } from 'astro:content';
-import { resolveCoverImage } from '../../utils/images';
+import { resolveServiceStudioImage } from '../../utils/images';
 import styles from './servicio.module.css';
 
 export async function getStaticPaths() {
@@ -23,8 +24,8 @@ const { Content } = await render(servicio);
 const plans = data.plans || [];
 const hasPlans = plans.length > 0;
 const hasMarkdownContent = Boolean(servicio.body && servicio.body.trim().length > 0);
-const serviceImage = data.image || '/covers/nostalgia-centella.jpg';
-const resolvedServiceImage = resolveCoverImage(serviceImage);
+const serviceImage = data.image || '/images-estudio/estudio-2.jpeg';
+const resolvedServiceImage = resolveServiceStudioImage(servicio.id, serviceImage);
 ---
 
 <Layout
@@ -100,7 +101,6 @@ const resolvedServiceImage = resolveCoverImage(serviceImage);
             src={resolvedServiceImage}
             alt={`Entorno de producción para ${data.title}`}
             width={900}
-            height={675}
             format="webp"
             quality={82}
             loading="eager"
@@ -305,13 +305,10 @@ const resolvedServiceImage = resolveCoverImage(serviceImage);
     />
 
     <!-- Bottom Banner CTA -->
-    <div class={styles.fullBanner}>
-      <span class={styles.fullBannerText}>
-        ¿TIENES CONSULTAS ESPECÍFICAS SOBRE ESTE SERVICIO? Escríbeme para conversar sobre tu música.
-      </span>
-      <a href={`/contacto?service=${servicio.id}`} class={styles.ctaLink}>
-        CONTACTAR AL ESTUDIO &rarr;
-      </a>
-    </div>
+    <ContactBanner
+      text="¿TIENES CONSULTAS ESPECÍFICAS SOBRE ESTE SERVICIO? Escríbeme para conversar sobre tu música."
+      buttonText="CONTACTAR AL ESTUDIO"
+      href={`/contacto?service=${servicio.id}`}
+    />
   </div>
 </Layout>

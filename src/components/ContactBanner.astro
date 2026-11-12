@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import estudioCtaImg from '../assets/images-estudio/estudio-5.jpeg';
+import styles from './ContactBanner.module.css';
+
+interface Props {
+  text?: string;
+  buttonText?: string;
+  href?: string;
+}
+
+const {
+  text = '¿TIENES UN PROYECTO O ÁLBUM EN PUERTA? Escríbeme para agendar una sesión de evaluación de tu material.',
+  buttonText = 'AGENDAR SESIÓN',
+  href = '/contacto',
+} = Astro.props;
+---
+
+<div class={styles.ctaBanner}>
+  <Image
+    src={estudioCtaImg}
+    alt=""
+    width={1400}
+    format="webp"
+    quality={80}
+    loading="lazy"
+    class={styles.ctaBannerBg}
+  />
+  <span class={styles.ctaBannerOverlay} aria-hidden="true"></span>
+  <span class={styles.ctaBannerText}>
+    {text}
+  </span>
+  <a href={href} class={styles.ctaBannerBtn}>
+    {buttonText} &rarr;
+  </a>
+</div>

@@ -1,0 +1,100 @@
+/* Componente Global: Banner CTA de Contacto */
+.ctaBanner {
+  width: 100%;
+  /* Altura del banner: aumenta o disminuye min-height y el primer valor de padding */
+  min-height: 188px;
+  padding: 48px 40px;
+  background-color: var(--bg-dark);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ctaBannerBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Encuadre de la imagen (X Y):
+     - Primer valor (X horizontal): center (o 0% izquierda a 100% derecha)
+     - Segundo valor (Y vertical): 0% arriba | 35% medio-alto | 50% centro | 100% abajo */
+  object-position: center 15%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ctaBannerOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* Oscurecimiento sobre la foto (0.72 izquierda -> 0.50 derecha) */
+  background: linear-gradient(90deg, rgba(16, 16, 16, 0.72) 0%, rgba(16, 16, 16, 0.50) 100%);
+}
+
+.ctaBannerText {
+  position: relative;
+  z-index: 2;
+  font-size: 15px;
+  color: var(--text-inverse);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  font-weight: 500;
+  line-height: 1.5;
+  max-width: 720px;
+}
+
+.ctaBannerBtn {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 12px 20px;
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  border: 1px solid var(--bg-canvas);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.ctaBannerBtn:hover {
+  background-color: transparent;
+  color: var(--text-inverse);
+  border-color: var(--text-inverse);
+}
+
+@media (forced-colors: active) {
+  .ctaBannerBg,
+  .ctaBannerOverlay {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .ctaBanner {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 168px;
+    padding: 32px 20px;
+  }
+
+  .ctaBannerBtn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}

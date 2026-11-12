@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Fondo carbón editorial -->
+  <rect width="32" height="32" rx="4" fill="#141414" />
+  <rect x="2.5" y="2.5" width="27" height="27" rx="2" fill="none" stroke="#d4cfc3" stroke-opacity="0.3" stroke-width="1" />
+
+  <!-- Ejes sutiles de analizador de fase / osciloscopio -->
+  <line x1="16" y1="4.5" x2="16" y2="27.5" stroke="#d4cfc3" stroke-opacity="0.28" stroke-width="1" />
+  <line x1="4.5" y1="16" x2="27.5" y2="16" stroke="#d4cfc3" stroke-opacity="0.28" stroke-width="1" />
+
+  <!-- Curvas armónicas de Lissajous (síntesis y experimentación sonora) -->
+  <ellipse
+    cx="16"
+    cy="16"
+    rx="10.5"
+    ry="4.6"
+    transform="rotate(-45 16 16)"
+    fill="none"
+    stroke="#f8f7f4"
+    stroke-width="1.65"
+  />
+  <ellipse
+    cx="16"
+    cy="16"
+    rx="10.5"
+    ry="4.6"
+    transform="rotate(45 16 16)"
+    fill="none"
+    stroke="#d4cfc3"
+    stroke-width="1.45"
+  />
+
+  <!-- Onda sinusoidal central y nodo de resonancia -->
+  <circle cx="16" cy="16" r="2.6" fill="#f8f7f4" />
+</svg>
