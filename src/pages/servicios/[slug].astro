@@ -42,8 +42,9 @@ const resolvedServiceImage = resolveServiceStudioImage(servicio.id, serviceImage
     <!-- Hero Header Banner -->
     <section class={styles.heroBanner} aria-labelledby="service-title">
       <div class={styles.tagRow}>
-        <span class={styles.tag}>[03] SERVICIOS &bull; {data.tagline}</span>
-        <span class={styles.numberBadge}>[{data.number}]</span>
+        <span class={styles.tag}>SERVICIOS &bull; {data.tagline}</span>
+        <!-- <span class={styles.tag}>[03] SERVICIOS &bull; {data.tagline}</span> -->
+        <!-- <span class={styles.numberBadge}>[{data.number}]</span> -->
       </div>
       <h1 id="service-title" class={styles.title}>{data.title}</h1>
       <p class={styles.summary}>{data.summary}</p>
@@ -54,7 +55,8 @@ const resolvedServiceImage = resolveServiceStudioImage(servicio.id, serviceImage
       <!-- Left Column: Scope & Process -->
       <section class={styles.scopeCard} aria-labelledby="scope-heading">
         <h2 id="scope-heading" class={styles.sectionHeader}>
-          [01] EL PROCESO CONTEMPLA
+          EL PROCESO CONTEMPLA
+          <!-- [01] EL PROCESO CONTEMPLA -->
         </h2>
 
         <ul class={styles.processList}>
@@ -124,7 +126,8 @@ const resolvedServiceImage = resolveServiceStudioImage(servicio.id, serviceImage
     <!-- Bottom Section: Modalidades y Tarifas -->
     <section class={styles.plansSection} aria-labelledby="plans-heading">
       <h2 id="plans-heading" class={styles.sectionHeader}>
-        {hasPlans ? '[02] MODALIDADES Y TARIFAS DISPONIBLES' : '[02] EVALUACIÓN Y PROPUESTA DE TRABAJO'}
+        {hasPlans ? 'MODALIDADES Y TARIFAS DISPONIBLES' : 'EVALUACIÓN Y PROPUESTA DE TRABAJO'}
+        <!-- {hasPlans ? '[02] MODALIDADES Y TARIFAS DISPONIBLES' : '[02] EVALUACIÓN Y PROPUESTA DE TRABAJO'} -->
       </h2>
 
       {hasPlans ? (
@@ -301,7 +304,7 @@ const resolvedServiceImage = resolveServiceStudioImage(servicio.id, serviceImage
     <ProjectsCarousel
       serviceSlug={servicio.id}
       serviceTitle={data.title}
-      sectionNumber="03"
+      sectionNumber=""
     />
 
     <!-- Bottom Banner CTA -->

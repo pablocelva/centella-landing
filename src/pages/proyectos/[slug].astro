@@ -79,7 +79,8 @@ const resolvedCover = resolveCoverImage(data.coverImage);
 
         <!-- Bloque Apilado 2: Descripción y Contenido Markdown -->
         <article class={styles.conceptBlock}>
-          <span class={styles.blockLabel}>[02] RESEÑA</span>
+          <span class={styles.blockLabel}>RESEÑA</span>
+          <!-- <span class={styles.blockLabel}>[02] RESEÑA</span> -->
           <p class={styles.description}>{data.description}</p>
           <div style="margin-top: 16px; font-size: 14px; color: var(--text-muted); line-height: 1.7;">
             <Content />
@@ -89,7 +90,8 @@ const resolvedCover = resolveCoverImage(data.coverImage);
 
       <!-- Columna Derecha: Bloque Alto de Arte & Visualización (Wireframe Proyecto.png) -->
       <article class={styles.showcaseBlock}>
-        <span class={styles.showcaseTag}>[03] CARÁTULA OFICIAL // ARTWORK</span>
+        <span class={styles.showcaseTag}>CARÁTULA OFICIAL // ARTWORK</span>
+        <!-- <span class={styles.showcaseTag}>[03] CARÁTULA OFICIAL // ARTWORK</span> -->
         
         <div style="margin: 20px 0; border: 1px solid var(--border-subtle); overflow: hidden; max-width: 380px; width: 100%; align-self: center;">
           {resolvedCover ? (
@@ -138,9 +140,16 @@ const resolvedCover = resolveCoverImage(data.coverImage);
     <ProjectsCarousel
       currentProjectId={proyecto.id}
       relatedServiceSlugs={data.serviceBadges.map((b: { slug: string }) => b.slug)}
+      sectionNumber=""
+      tag="PRODUCCIONES RELACIONADAS"
+      title="Otras Obras y Trabajos Realizados en el Estudio"
+    />
+    <!-- <ProjectsCarousel
+      currentProjectId={proyecto.id}
+      relatedServiceSlugs={data.serviceBadges.map((b: { slug: string }) => b.slug)}
       sectionNumber="04"
       tag="[04] PRODUCCIONES RELACIONADAS // ESTUDIO CENTELLA"
       title="Otras Obras y Trabajos Realizados en el Estudio"
-    />
+    /> -->
   </div>
 </Layout>

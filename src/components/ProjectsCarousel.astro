@@ -19,7 +19,7 @@ interface Props {
 const {
   serviceSlug = '',
   serviceTitle = '',
-  sectionNumber = '03',
+  sectionNumber = '',
   title: customTitle,
   tag: customTag,
   currentProjectId = '',
@@ -68,16 +68,26 @@ let displayTitle = customTitle;
 
 if (!displayTag) {
   if (relatedServiceSlugs.length > 0) {
-    displayTag = `[${sectionNumber}] PRODUCCIONES RELACIONADAS // ${filteredProjects.length} OBRAS`;
+    displayTag = `PRODUCCIONES RELACIONADAS`;
   } else if (serviceSlug === 'produccion-musical') {
-    displayTag = `[${sectionNumber}] TRABAJOS DE PRODUCCIÓN MUSICAL // ${filteredProjects.length} PROYECTOS`;
+    displayTag = `TRABAJOS DE PRODUCCIÓN MUSICAL`;
   } else if (serviceSlug === 'mezcla') {
-    displayTag = `[${sectionNumber}] TRABAJOS DE MEZCLA DE AUDIO // ${filteredProjects.length} PROYECTOS`;
+    displayTag = `TRABAJOS DE MEZCLA`;
   } else if (serviceSlug.includes('consultoria') || serviceSlug === '') {
-    displayTag = `[${sectionNumber}] CATÁLOGO COMPLETO DE PROYECTOS // ${filteredProjects.length} PRODUCCIONES`;
+    displayTag = `CATÁLOGO DE PRODUCCIONES`;
   } else {
     displayTag = `[${sectionNumber}] PROYECTOS DESTACADOS // ${filteredProjects.length} TRABAJOS`;
   }
+  //   displayTag = `[${sectionNumber}] PRODUCCIONES RELACIONADAS // ${filteredProjects.length} OBRAS`;
+  // } else if (serviceSlug === 'produccion-musical') {
+  //   displayTag = `[${sectionNumber}] TRABAJOS DE PRODUCCIÓN MUSICAL // ${filteredProjects.length} PROYECTOS`;
+  // } else if (serviceSlug === 'mezcla') {
+  //   displayTag = `[${sectionNumber}] TRABAJOS DE MEZCLA DE AUDIO // ${filteredProjects.length} PROYECTOS`;
+  // } else if (serviceSlug.includes('consultoria') || serviceSlug === '') {
+  //   displayTag = `[${sectionNumber}] CATÁLOGO COMPLETO DE PROYECTOS // ${filteredProjects.length} PRODUCCIONES`;
+  // } else {
+  //   displayTag = `[${sectionNumber}] PROYECTOS DESTACADOS // ${filteredProjects.length} TRABAJOS`;
+  // }
 }
 
 if (!displayTitle) {

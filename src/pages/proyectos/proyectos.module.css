@@ -10,7 +10,7 @@
 /* Hero Banner */
 .heroBanner {
   width: 100%;
-  min-height: 280px;
+  /* min-height: 280px; */
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   padding: 48px 40px;

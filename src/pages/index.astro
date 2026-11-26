@@ -37,7 +37,7 @@ const activeServices = allServices
       <span class={styles.heroOverlay} aria-hidden="true"></span>
 
       <div class={styles.heroContent}>
-        <span class={styles.heroTag}>[01] ESTUDIO DE PRODUCCIÓN MUSICAL &amp; MEZCLA</span>
+        <!-- <span class={styles.heroTag}>[01] ESTUDIO DE PRODUCCIÓN MUSICAL &amp; MEZCLA</span> -->
         <h1 id="hero-heading" class={styles.heroTitle}>
           Sonido orgánico, calidez y precisión técnica para tus producciones discográficas.
         </h1>
@@ -52,14 +52,20 @@ const activeServices = allServices
     <!-- Bloque 2: Catálogo Discográfico & Carrusel Unificado -->
     <ProjectsCarousel
       sectionNumber="02"
-      tag={`[02] CATÁLOGO DISCOGRÁFICO // ${sortedProjects.length} PRODUCCIONES`}
+      tag={`CATÁLOGO DE PRODUCCIONES`}
       title="Trabajos Destacados del Estudio"
     />
+    <!-- <ProjectsCarousel
+      sectionNumber="02"
+      tag={`[02] CATÁLOGO DISCOGRÁFICO // ${sortedProjects.length} PRODUCCIONES`}
+      title="Trabajos Destacados del Estudio"
+    /> -->
 
     <!-- Bloque 3: Servicios (Versión reducida como botones directos) -->
     <section class={styles.servicesSection} aria-labelledby="services-heading">
       <div class={styles.sectionHeaderBar}>
-        <span class={styles.sectionTag}>[03] SERVICIOS DE PRODUCCIÓN &amp; INGENIERÍA</span>
+        <span class={styles.sectionTag}>SERVICIOS DE PRODUCCIÓN</span>
+        <!-- <span class={styles.sectionTag}>[03] SERVICIOS DE PRODUCCIÓN &amp; INGENIERÍA</span> -->
         <a href="/servicios" class={styles.sectionLink}>
           EXPLORAR DETALLES Y TARIFAS &rarr;
         </a>
@@ -87,9 +93,9 @@ const activeServices = allServices
                   <span class={styles.serviceBtnOverlay} aria-hidden="true"></span>
                 </>
               )}
-              <span class={styles.serviceBtnNumber}>[{servicio.data.number}]</span>
+              {/* <span class={styles.serviceBtnNumber}>[{servicio.data.number}]</span> */}
               <span class={styles.serviceBtnTitle}>{servicio.data.title}</span>
-              <span class={styles.serviceBtnArrow} aria-hidden="true">&rarr;</span>
+              {/* <span class={styles.serviceBtnArrow} aria-hidden="true">&rarr;</span> */}
             </a>
           );
         })}

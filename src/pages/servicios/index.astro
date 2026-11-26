@@ -29,7 +29,8 @@ const specificServices = activeServices.filter(s => !s.id.includes('consultoria'
   <div class={styles.container}>
     <!-- Hero Banner Ancho Completo -->
     <section class={styles.heroBanner} aria-labelledby="services-heading">
-      <span class={styles.tag}>[03] SERVICIOS DE PRODUCCIÓN &amp; INGENIERÍA DE SONIDO</span>
+      <span class={styles.tag}>SERVICIOS DE PRODUCCIÓN</span>
+      <!-- <span class={styles.tag}>[03] SERVICIOS DE PRODUCCIÓN &amp; INGENIERÍA DE SONIDO</span> -->
       <h1 id="services-heading" class={styles.title}>
         Servicios integrales de producción musical, mezcla y acompañamiento artístico.
         <!-- Servicios integrales de producción y procesamiento de audio para producciones discográficas. -->
@@ -62,7 +63,7 @@ const specificServices = activeServices.filter(s => !s.id.includes('consultoria'
     {consultoriaService && (
       <section class={styles.featuredSection} aria-labelledby="consultoria-heading" id="consultoria-section">
         <div class={styles.sectionHeader}>
-          <span class={styles.featuredNumber}>[{consultoriaService.data.number}]</span>
+          {/* <span class={styles.featuredNumber}>[{consultoriaService.data.number}]</span> */}
           <span class={styles.featuredTagline}>{consultoriaService.data.tagline}</span>
         </div>
 
