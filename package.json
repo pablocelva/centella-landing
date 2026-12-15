@@ -16,7 +16,7 @@
     "@astrojs/netlify": "^8.2.15",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
-    "astro": "7.4.4"
+    "astro": "7.5.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
