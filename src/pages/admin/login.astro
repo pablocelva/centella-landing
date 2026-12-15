@@ -1,0 +1,235 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { isSupabaseConfigured } from '../../lib/supabase';
+
+export const prerender = false;
+
+const setupPending = Astro.url.searchParams.get('setup') === 'pending' || !isSupabaseConfigured();
+const unauthorized = Astro.url.searchParams.get('error') === 'unauthorized';
+---
+
+<AdminLayout title="Iniciar Sesión — Admin Estudio Centella" showNav={false}>
+  <section class="login-wrap">
+    <div class="login-card">
+      <div class="login-header">
+        <span class="login-tag">[CMS] ESTUDIO CENTELLA</span>
+        <h1 class="login-title">Acceso Administrador</h1>
+        <p class="login-subtitle">
+          Inicia sesión para gestionar producciones, servicios e imágenes del estudio.
+        </p>
+      </div>
+
+      {setupPending && (
+        <div class="login-alert">
+          <strong>Configuración pendiente:</strong> Agrega <code>PUBLIC_SUPABASE_URL</code> y{' '}
+          <code>PUBLIC_SUPABASE_ANON_KEY</code> en tu archivo <code>.env</code> (o en Netlify) para activar el login.
+        </div>
+      )}
+
+      {unauthorized && (
+        <div class="login-alert login-alert-error">
+          Tu cuenta no está registrada en <code>public.admin_users</code>.
+        </div>
+      )}
+
+      <form id="loginForm" class="login-form">
+        <label class="field">
+          <span>CORREO ELECTRÓNICO</span>
+          <input type="email" name="email" required autocomplete="email" placeholder="admin@estudiocentella.cl" />
+        </label>
+
+        <label class="field">
+          <span>CONTRASEÑA</span>
+          <input type="password" name="password" required autocomplete="current-password" minlength="6" />
+        </label>
+
+        <p id="loginError" class="error-msg" role="alert" hidden></p>
+
+        <button type="submit" id="loginSubmit" class="submit-btn" disabled={setupPending}>
+          INGRESAR AL PANEL &rarr;
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <a href="/" class="back-link">&larr; Volver al sitio público</a>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .login-wrap {
+      min-height: 75vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .login-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text-light);
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .login-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .login-alert {
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 12px 14px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .login-alert-error {
+      border-color: #9b2c2c;
+      color: #9b2c2c;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .field input {
+      padding: 12px 14px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-size: 14px;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+
+    .error-msg {
+      font-size: 12px;
+      color: #9b2c2c;
+    }
+
+    .submit-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      padding: 14px 20px;
+      background-color: var(--bg-dark);
+      color: var(--text-inverse);
+      border: 1px solid var(--bg-dark);
+      cursor: pointer;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background-color: transparent;
+      color: var(--text-main);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .login-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 16px;
+    }
+
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: var(--text-main);
+    }
+  </style>
+
+  <script is:inline>
+    const form = document.getElementById('loginForm');
+    const errorEl = document.getElementById('loginError');
+    const submitBtn = document.getElementById('loginSubmit');
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.hidden = true;
+      submitBtn.disabled = true;
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'VERIFICANDO...';
+
+      const formData = new FormData(form);
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: formData.get('email'),
+            password: formData.get('password'),
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          errorEl.textContent = data.error || 'No se pudo iniciar sesión';
+          errorEl.hidden = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+          return;
+        }
+
+        window.location.href = '/admin';
+      } catch {
+        errorEl.textContent = 'Error de conexión con el servidor.';
+        errorEl.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    });
+  </script>
+</AdminLayout>

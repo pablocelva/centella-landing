@@ -1,0 +1,186 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  userEmail?: string;
+  showNav?: boolean;
+}
+
+const { title = 'Admin CMS — Estudio Centella', userEmail, showNav = true } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="admin-shell">
+      {showNav && (
+        <header class="admin-header">
+          <div class="admin-header-inner">
+            <div class="admin-brand">
+              <span class="admin-badge">CMS</span>
+              <a href="/admin" class="admin-title">ESTUDIO CENTELLA</a>
+            </div>
+            <div class="admin-actions">
+              {userEmail && <span class="admin-user">{userEmail}</span>}
+              <a href="/" target="_blank" rel="noopener noreferrer" class="admin-btn-secondary">
+                VER SITIO &nearr;
+              </a>
+              <button type="button" id="adminPublishBtn" class="admin-btn-primary">
+                PUBLICAR CAMBIOS
+              </button>
+              <button type="button" id="adminLogoutBtn" class="admin-btn-secondary">
+                SALIR
+              </button>
+            </div>
+          </div>
+        </header>
+      )}
+      <main class="admin-main">
+        <slot />
+      </main>
+    </div>
+
+    <style>
+      .admin-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-canvas);
+        color: var(--text-main);
+      }
+
+      .admin-header {
+        border-bottom: 1px solid var(--border-subtle);
+        background-color: var(--bg-card);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+
+      .admin-header-inner {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .admin-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .admin-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        padding: 4px 8px;
+        background-color: var(--bg-dark);
+        color: var(--text-inverse);
+      }
+
+      .admin-title {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: var(--text-main);
+        text-decoration: none;
+      }
+
+      .admin-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .admin-user {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .admin-btn-primary,
+      .admin-btn-secondary {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        padding: 8px 14px;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid var(--border-strong);
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .admin-btn-primary {
+        background-color: var(--bg-dark);
+        color: var(--text-inverse);
+      }
+
+      .admin-btn-primary:hover {
+        background-color: transparent;
+        color: var(--text-main);
+      }
+
+      .admin-btn-secondary {
+        background-color: transparent;
+        color: var(--text-main);
+        border-color: var(--border-subtle);
+      }
+
+      .admin-btn-secondary:hover {
+        border-color: var(--border-strong);
+      }
+
+      .admin-main {
+        flex: 1;
+        width: 100%;
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+      }
+    </style>
+
+    {showNav && (
+      <script is:inline>
+        const logoutBtn = document.getElementById('adminLogoutBtn');
+        const publishBtn = document.getElementById('adminPublishBtn');
+
+        logoutBtn?.addEventListener('click', async () => {
+          await fetch('/api/auth/logout', { method: 'POST' });
+          window.location.href = '/admin/login';
+        });
+
+        publishBtn?.addEventListener('click', async () => {
+          publishBtn.disabled = true;
+          const prevText = publishBtn.textContent;
+          publishBtn.textContent = 'PUBLICANDO...';
+          try {
+            const res = await fetch('/api/admin/publish', { method: 'POST' });
+            const json = await res.json();
+            alert(res.ok ? json.message : (json.error || 'Error al publicar'));
+          } catch {
+            alert('Error de red al intentar publicar');
+          } finally {
+            publishBtn.disabled = false;
+            publishBtn.textContent = prevText;
+          }
+        });
+      </script>
+    )}
+  </body>
+</html>

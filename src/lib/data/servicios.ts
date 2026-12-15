@@ -1,0 +1,102 @@
+import { getCollection } from 'astro:content';
+import { createPublicSupabaseClient } from '../supabase';
+import { servicioSchema, type ServicioItem } from '../schemas';
+
+interface SupabaseServicioRow {
+  slug: string;
+  number: string;
+  title: string;
+  tagline: string;
+  summary: string;
+  details: unknown;
+  image: string | null;
+  note: string | null;
+  plans: unknown;
+  body: string | null;
+  active: boolean | null;
+  order: number | null;
+}
+
+function mapSupabaseRow(row: SupabaseServicioRow): ServicioItem | null {
+  const parsed = servicioSchema.safeParse({
+    slug: row.slug,
+    number: row.number,
+    title: row.title,
+    tagline: row.tagline,
+    summary: row.summary,
+    details: row.details ?? [],
+    image: row.image ?? undefined,
+    note: row.note ?? undefined,
+    plans: Array.isArray(row.plans) && row.plans.length > 0 ? row.plans : undefined,
+    body: row.body ?? '',
+    active: row.active ?? true,
+    order: row.order ?? 1,
+  });
+
+  if (!parsed.success) {
+    console.warn(`[servicios] Registro inválido en Supabase (${row.slug}):`, parsed.error.flatten());
+    return null;
+  }
+
+  return parsed.data;
+}
+
+async function getLocalServicios(): Promise<ServicioItem[]> {
+  const entries = await getCollection('servicios');
+  return entries
+    .filter((entry) => entry.data.active !== false)
+    .map((entry) =>
+      servicioSchema.parse({
+        slug: entry.id,
+        number: entry.data.number,
+        title: entry.data.title,
+        tagline: entry.data.tagline,
+        summary: entry.data.summary,
+        details: entry.data.details,
+        image: entry.data.image,
+        note: entry.data.note,
+        plans: entry.data.plans,
+        body: entry.body ?? '',
+        active: entry.data.active,
+        order: entry.data.order,
+      })
+    )
+    .sort((a, b) => a.order - b.order);
+}
+
+/**
+ * Obtiene todos los servicios activos desde Supabase.
+ * Si Supabase no está configurado, falla o no tiene filas aún, cae a Content Collections locales.
+ */
+export async function getServicios(): Promise<ServicioItem[]> {
+  const supabase = createPublicSupabaseClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('servicios')
+        .select('*')
+        .eq('active', true)
+        .order('order', { ascending: true });
+
+      if (!error && data && data.length > 0) {
+        const mapped = (data as SupabaseServicioRow[])
+          .map(mapSupabaseRow)
+          .filter((item): item is ServicioItem => item !== null);
+
+        if (mapped.length > 0) {
+          return mapped;
+        }
+      }
+    } catch (err) {
+      console.warn('[servicios] Error consultando Supabase, usando fallback local:', err);
+    }
+  }
+
+  return getLocalServicios();
+}
+
+export async function getServicioBySlug(slug: string): Promise<ServicioItem | undefined> {
+  const servicios = await getServicios();
+  return servicios.find((s) => s.slug === slug);
+}
