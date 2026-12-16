@@ -7,7 +7,7 @@
 ![Netlify](https://img.shields.io/badge/Netlify-Hybrid%20SSR%20%2B%20SSG-00C7B7?style=flat-square&logo=netlify&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-24%20LTS-339933?style=flat-square&logo=node.js&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-11-F69220?style=flat-square&logo=pnpm&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-10%2F10%20passed-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-11%2F11%20passed-6E9F18?style=flat-square&logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright%20E2E-2%2F2%20passed-2EAD33?style=flat-square&logo=playwright&logoColor=white)
 ![CI/CD](https://img.shields.io/badge/GitHub%20Actions-CI%20%2B%20Netlify%20CD-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 ![Coverage](https://img.shields.io/badge/Core%20Logic%20Coverage-Schemas%20%7C%20Repos%20%7C%20Images%20%7C%20E2E-success?style=flat-square)
@@ -64,7 +64,7 @@ Abre `http://localhost:4321` en tu navegador. *(Para activar el CMS `/admin` con
 | :--- | :--- |
 | `pnpm dev` | Servidor de desarrollo en `http://localhost:4321` |
 | `pnpm check` | Verificación estricta de TypeScript y plantillas `.astro` (`@astrojs/check`) |
-| `pnpm test` | Ejecuta los 10 tests unitarios con **Vitest** |
+| `pnpm test` | Ejecuta los 11 tests unitarios con **Vitest** |
 | `pnpm test:e2e` | Ejecuta los 2 tests E2E en Chromium con **Playwright** |
 | `pnpm build` | Compila rutas estáticas, imágenes WebP y función SSR de Netlify en `dist/` |
 | `pnpm preview` | Previsualiza el build de producción |
@@ -118,7 +118,7 @@ La identidad visual emplea una paleta editorial cálida y minimalista definida c
 
 Los contratos de datos se validan con **Zod** tanto en build-time (`src/content.config.ts`) como en runtime (`src/lib/schemas.ts`), fusionando **Supabase** (prioridad) con **Content Collections locales** (`src/content/*.md`) como fallback automático:
 
-- **`proyectos` (`public.proyectos` + `src/content/proyectos/*.md`):** `slug`, `title`, `artist`, `year`, `category`, `coverImage`, `description`, `serviceBadges`, `streamingLinks`, `specs`, `featured`, `active`, `order`. Las imágenes se resuelven con `resolveImageSource()` priorizando Cloudinary (`f_auto,q_auto`) y cayendo a `src/assets/covers/`.
+- **`proyectos` (`public.proyectos` + `src/content/proyectos/*.md`):** `slug`, `title`, `artist`, `releaseDate`, `category` (`Álbum | EP | Single`), `coverImage`, `fallbackCoverImage`, `description`, `serviceBadges`, `streamingLinks`, `featured`, `active`, `order`. Las portadas se renderizan con `SmartCoverImage.astro` (Cloudinary `srcset` + LQIP blur-up + fallback local en 3 capas).
 - **`servicios` (`public.servicios` + `src/content/servicios/*.md`):** `slug`, `number`, `title`, `tagline`, `summary`, `details`, `image`, `note`, `plans`, `active`, `order`.
 
 ---
@@ -136,7 +136,7 @@ Los contratos de datos se validan con **Zod** tanto en build-time (`src/content.
 ## Seguridad, Testing y CI/CD
 
 - **Seguridad:** sesiones en cookies `HttpOnly`, `Secure` y `SameSite=Lax` (`@supabase/ssr`), verificación `supabase.auth.getUser()` + `public.admin_users`, protección CSRF por origen, `Cache-Control: no-store` contra *bfcache*, políticas **RLS** en PostgreSQL y **Signed Uploads (SHA-1)** en Cloudinary.
-- **Testing:** `10` tests unitarios en **Vitest** (esquemas Zod, repositorios con fallback, helper Cloudinary) + `2` tests E2E en **Playwright** (rutas públicas sin errores JS y protección de `/admin` y `/api/admin/*`).
+- **Testing:** `11` tests unitarios en **Vitest** (esquemas Zod, repositorios con fallback, helper Cloudinary) + `2` tests E2E en **Playwright** (rutas públicas sin errores JS y protección de `/admin` y `/api/admin/*`).
 - **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) ejecuta `pnpm check` -> `pnpm test` -> `pnpm build` en cada push/PR a `main`, integrado con deploy continuo y *Deploy Previews* en Netlify.
 
 ---

@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { buildCloudinaryUrl, isRemoteImageUrl, resolveCoverImage, resolveImageSource } from '../images';
+import {
+  buildCloudinaryLqip,
+  buildCloudinarySrcSet,
+  buildCloudinaryUrl,
+  isRemoteImageUrl,
+  resolveCoverImage,
+  resolveImageSource,
+} from '../images';
 
 describe('Cloudinary & Local Fallback Image Helpers', () => {
   it('detecta correctamente URLs remotas HTTP/HTTPS', () => {
@@ -37,5 +44,17 @@ describe('Cloudinary & Local Fallback Image Helpers', () => {
       type: 'remote',
       url: 'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_640,c_limit/v1/centella/covers/test.jpg',
     });
+  });
+
+  it('genera srcset responsive y LQIP blur-up para URLs de Cloudinary', () => {
+    const url = 'https://res.cloudinary.com/demo/image/upload/v1/centella/covers/test.jpg';
+    const srcset = buildCloudinarySrcSet(url, [320, 520]);
+    expect(srcset).toContain('w_320,c_limit/v1/centella/covers/test.jpg 320w');
+    expect(srcset).toContain('w_520,c_limit/v1/centella/covers/test.jpg 520w');
+
+    const lqip = buildCloudinaryLqip(url);
+    expect(lqip).toBe(
+      'https://res.cloudinary.com/demo/image/upload/f_auto,q_10,w_24,e_blur:600,c_limit/v1/centella/covers/test.jpg'
+    );
   });
 });

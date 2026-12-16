@@ -1,9 +1,10 @@
 ---
 title: "Calendario"
 artist: "Cualmarcelo"
-releaseDate: "2026-01-01"
+releaseDate: "2026-04-10"
 category: "Álbum"
-coverImage: "/covers/calendario-cualmarcelo.jpg"
+coverImage: "https://res.cloudinary.com/sons84od/image/upload/v1797438736/centella/covers/apumol7famufwyadm2fp.jpg"
+fallbackCoverImage: "/covers/calendario-cualmarcelo.jpg"
 description: "Disco debut de Cualmarcelo, cantante de Cuales i Quienes, que presenta en Calendarios una búsqueda sonora y emocional profundamente personal. Entre el folk, la trova y el ambient, el álbum construye un paisaje íntimo de texturas y atmósferas, donde Temuco, sus memorias y las experiencias del autor se entrelazan para dar forma a una identidad propia, atravesada por el territorio y el paso del tiempo."
 serviceBadges:
   - slug: "produccion-musical"

@@ -20,6 +20,7 @@ export const proyectoSchema = z.object({
   releaseDate: z.string().min(4),
   category: z.enum(PROYECTO_CATEGORIES),
   coverImage: z.string().min(1),
+  fallbackCoverImage: z.string().optional(),
   description: z.string().default(''),
   serviceBadges: z.array(serviceBadgeSchema).min(1, 'Selecciona al menos un servicio'),
   streamingLinks: z.array(streamingLinkSchema).min(1, 'Agrega al menos un enlace de streaming'),

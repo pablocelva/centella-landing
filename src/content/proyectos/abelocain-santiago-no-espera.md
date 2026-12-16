@@ -1,9 +1,10 @@
 ---
 title: "Santiago no espera"
 artist: "Abelocain"
-releaseDate: "2026-01-01"
+releaseDate: "2026-08-20"
 category: "Álbum"
-coverImage: "/covers/santiago-no-espera-abelocain.jpeg"
+coverImage: "https://res.cloudinary.com/sons84od/image/upload/v1797449389/centella/covers/uduacgqfalf8ks2ygpxz.jpg"
+fallbackCoverImage: "/covers/santiago-no-espera-abelocain.jpeg"
 description: ""
 serviceBadges:
   - slug: "produccion-musical"

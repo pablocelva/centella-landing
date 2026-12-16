@@ -1,9 +1,10 @@
 ---
 title: "Xino"
 artist: "Yucatán"
-releaseDate: "2026-01-01"
+releaseDate: "2026-09-04"
 category: "Single"
-coverImage: "/covers/xino-yucatan-single.jpg"
+coverImage: "https://res.cloudinary.com/sons84od/image/upload/v1797449454/centella/covers/ov3vkgnofuprv65ammkn.jpg"
+fallbackCoverImage: "/covers/xino-yucatan-single.jpg"
 description: "Mezcla de post-hardcore y rock progresivo combinada con elementos tradicionales de la música regional chilena. Explora la identidad nacional, los problemas socioculturales de Chile y la influencia de la religión a través de sus símbolos."
 serviceBadges:
   - slug: "produccion-musical"

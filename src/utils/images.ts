@@ -58,6 +58,29 @@ export function buildCloudinaryUrl(
 }
 
 /**
+ * Genera un srcset responsive para URLs de Cloudinary (ej. 320w, 520w, 760w).
+ */
+export function buildCloudinarySrcSet(
+  imageOrPublicId: string,
+  widths: number[] = [320, 520, 760]
+): string | undefined {
+  if (!imageOrPublicId.includes('res.cloudinary.com')) return undefined;
+  return widths
+    .map((w) => `${buildCloudinaryUrl(imageOrPublicId, { width: w, quality: 'auto' })} ${w}w`)
+    .join(', ');
+}
+
+/**
+ * Genera una mini-imagen desenfocada (~1-2 KB) para efecto blur-up (LQIP) mientras carga Cloudinary.
+ */
+export function buildCloudinaryLqip(imageOrPublicId: string): string | undefined {
+  if (!imageOrPublicId.includes('res.cloudinary.com') || !imageOrPublicId.includes('/upload/')) {
+    return undefined;
+  }
+  return imageOrPublicId.replace('/upload/', '/upload/f_auto,q_10,w_24,e_blur:600,c_limit/');
+}
+
+/**
  * Resuelve rutas de portadas o imágenes de estudio (ej. "/covers/archivo.jpg" o "/images-estudio/estudio-3.jpeg")
  * hacia el objeto ImageMetadata de src/assets para optimizarlas con <Image />.
  */

@@ -1,9 +1,10 @@
 ---
 title: "Scotty Tape 01"
 artist: "Scott y los Pelmazos"
-releaseDate: "2022-01-01"
+releaseDate: "2022-11-18"
 category: "EP"
-coverImage: "/covers/scott-y-los-pelmazos-scotty-tape-01-ep.jpeg"
+coverImage: "https://res.cloudinary.com/sons84od/image/upload/v1797449772/centella/covers/hjfoy9cgifaitsq6ke7n.jpg"
+fallbackCoverImage: "/covers/scott-y-los-pelmazos-scotty-tape-01-ep.jpeg"
 description: ""
 serviceBadges:
   - slug: "produccion-musical"

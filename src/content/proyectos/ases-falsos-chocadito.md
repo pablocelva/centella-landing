@@ -1,9 +1,10 @@
 ---
 title: "Chocadito"
 artist: "Ases Falsos"
-releaseDate: "2020-01-01"
+releaseDate: "2020-10-09"
 category: "Álbum"
-coverImage: "/covers/chocadito-ases-falsos-lp.jpeg"
+coverImage: "https://res.cloudinary.com/sons84od/image/upload/v1797449720/centella/covers/okrvu12az1psftqe6roa.jpg"
+fallbackCoverImage: "/covers/chocadito-ases-falsos-lp.jpeg"
 description: "Álbum de larga duración del reconocido quinteto chileno Ases Falsos, producido con riqueza tímbrica y cuidado en los arreglos de guitarras y sintetizadores."
 serviceBadges:
   - slug: "produccion-musical"

@@ -77,6 +77,7 @@ async function getLocalProyectos(): Promise<ProyectoItem[]> {
         releaseDate: entry.data.releaseDate,
         category: entry.data.category,
         coverImage: entry.data.coverImage,
+        fallbackCoverImage: entry.data.fallbackCoverImage,
         description: entry.data.description,
         serviceBadges: entry.data.serviceBadges,
         streamingLinks: entry.data.streamingLinks,
@@ -115,8 +116,13 @@ export async function getProyectos(options: GetProyectosOptions = {}): Promise<P
         for (const row of data as SupabaseProyectoRow[]) {
           const mapped = mapSupabaseRow(row);
           if (!mapped) continue;
+          const localMatch = bySlug.get(mapped.slug);
           if (mapped.active || includeInactive) {
-            bySlug.set(mapped.slug, mapped);
+            bySlug.set(mapped.slug, {
+              ...mapped,
+              // Preserva la ruta local del .md como respaldo (Capa 3) si Supabase usa Cloudinary
+              fallbackCoverImage: localMatch?.fallbackCoverImage ?? localMatch?.coverImage,
+            });
           } else {
             bySlug.delete(mapped.slug);
           }

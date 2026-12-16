@@ -1,9 +1,10 @@
 ---
 title: "Solo Tú"
 artist: "Nikokont"
-releaseDate: "2024-01-01"
+releaseDate: "2024-12-06"
 category: "Single"
-coverImage: "/covers/nikokont-solo-tu.jpeg"
+coverImage: "https://res.cloudinary.com/sons84od/image/upload/v1797449807/centella/covers/vizl2m7r38s0bwzeuggf.jpg"
+fallbackCoverImage: "/covers/nikokont-solo-tu.jpeg"
 description: ""
 serviceBadges:
   - slug: "produccion-musical"

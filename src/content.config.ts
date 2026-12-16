@@ -10,6 +10,7 @@ const proyectos = defineCollection({
     releaseDate: z.string(),
     category: z.enum(['Álbum', 'EP', 'Single']),
     coverImage: z.string(),
+    fallbackCoverImage: z.string().optional(),
     description: z.string().default(''),
     serviceBadges: z.array(z.object({
       slug: z.string(),

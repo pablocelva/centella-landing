@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import { resolveImageSource } from '../utils/images';
+import SmartCoverImage from './SmartCoverImage.astro';
 import styles from './ProjectGridCard.module.css';
 
 interface ServiceBadge {
@@ -15,6 +14,7 @@ interface Props {
   year: string;
   category: string;
   coverImage: string;
+  fallbackCoverImage?: string;
   serviceBadges?: ServiceBadge[];
   index?: number;
 }
@@ -26,11 +26,11 @@ const {
   year,
   category,
   coverImage,
+  fallbackCoverImage,
   serviceBadges = [],
   index = 4,
 } = Astro.props;
 
-const resolvedCover = resolveImageSource(coverImage, { width: 520 });
 const isAboveFold = index < 4;
 const isPrimaryLcp = index === 0;
 ---
@@ -43,30 +43,17 @@ const isPrimaryLcp = index === 0;
     aria-label={`Ver proyecto ${title} por ${artist}`}
   >
     <div class={styles.imageWrapper}>
-      {resolvedCover?.type === 'local' ? (
-        <Image
-          src={resolvedCover.asset}
-          alt={`Carátula de ${title} por ${artist}`}
-          width={520}
-          height={520}
-          format="webp"
-          quality={82}
-          class={styles.coverImg}
-          loading={isAboveFold ? 'eager' : 'lazy'}
-          fetchpriority={isPrimaryLcp ? 'high' : undefined}
-        />
-      ) : (
-        <img
-          src={resolvedCover?.type === 'remote' ? resolvedCover.url : coverImage}
-          alt={`Carátula de ${title} por ${artist}`}
-          width="520"
-          height="520"
-          class={styles.coverImg}
-          loading={isAboveFold ? 'eager' : 'lazy'}
-          fetchpriority={isPrimaryLcp ? 'high' : undefined}
-          decoding="async"
-        />
-      )}
+      <SmartCoverImage
+        src={coverImage}
+        fallbackSrc={fallbackCoverImage}
+        alt={`Carátula de ${title} por ${artist}`}
+        width={520}
+        height={520}
+        sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 320px"
+        class={styles.coverImg}
+        loading={isAboveFold ? 'eager' : 'lazy'}
+        fetchpriority={isPrimaryLcp ? 'high' : undefined}
+      />
       <div class={styles.hoverOverlay}>
         <span class={styles.overlayMeta}>
           {category} &bull; {year}

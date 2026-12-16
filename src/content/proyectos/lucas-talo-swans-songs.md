@@ -1,9 +1,10 @@
 ---
 title: "Swans Songs"
 artist: "Lucas Taló"
-releaseDate: "2025-01-01"
+releaseDate: "2025-08-22"
 category: "EP"
-coverImage: "/covers/swans-songs-lucas-talo.jpg"
+coverImage: "https://res.cloudinary.com/sons84od/image/upload/v1797449500/centella/covers/vcdbhymkw37vk8dlto7p.jpg"
+fallbackCoverImage: "/covers/swans-songs-lucas-talo.jpg"
 description: ""
 serviceBadges:
   - slug: "produccion-musical"

@@ -1,0 +1,101 @@
+---
+import { Image, getImage } from 'astro:assets';
+import {
+  buildCloudinaryLqip,
+  buildCloudinarySrcSet,
+  resolveCoverImage,
+  resolveImageSource,
+} from '../utils/images';
+
+interface Props {
+  src: string;
+  fallbackSrc?: string;
+  alt: string;
+  width: number;
+  height: number;
+  sizes?: string;
+  class?: string;
+  style?: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  draggable?: boolean;
+  quality?: number;
+}
+
+const {
+  src,
+  fallbackSrc,
+  alt,
+  width,
+  height,
+  sizes = '(max-width: 640px) 100vw, 520px',
+  class: className,
+  style: customStyle,
+  loading = 'lazy',
+  fetchpriority,
+  draggable,
+  quality = 82,
+} = Astro.props;
+
+// Capa 1 (Cloudinary) o Capa 2 (Local en src/assets/)
+const resolved = resolveImageSource(src, { width });
+
+// Capa 3 (Respaldo en runtime si Cloudinary falla): pre-compila la imagen local en build-time
+let runtimeFallbackUrl: string | undefined;
+if (resolved?.type === 'remote' && fallbackSrc) {
+  const localFallbackAsset = resolveCoverImage(fallbackSrc);
+  if (localFallbackAsset) {
+    const optimized = await getImage({
+      src: localFallbackAsset,
+      width,
+      height,
+      format: 'webp',
+      quality,
+    });
+    runtimeFallbackUrl = optimized.src;
+  }
+}
+
+const cloudinarySrcSet = resolved?.type === 'remote' ? buildCloudinarySrcSet(src) : undefined;
+const cloudinaryLqip = resolved?.type === 'remote' ? buildCloudinaryLqip(src) : undefined;
+
+const imgStyle = [
+  customStyle,
+  cloudinaryLqip ? `background-image: url('${cloudinaryLqip}'); background-size: cover; background-position: center;` : undefined,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{resolved?.type === 'local' ? (
+  <Image
+    src={resolved.asset}
+    alt={alt}
+    width={width}
+    height={height}
+    format="webp"
+    quality={quality}
+    class={className}
+    style={customStyle}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    draggable={draggable}
+  />
+) : (
+  <img
+    src={resolved?.type === 'remote' ? resolved.url : src}
+    srcset={cloudinarySrcSet}
+    sizes={cloudinarySrcSet ? sizes : undefined}
+    alt={alt}
+    width={width}
+    height={height}
+    class={className}
+    style={imgStyle || undefined}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+    draggable={draggable}
+    data-fallback={runtimeFallbackUrl}
+    onerror={runtimeFallbackUrl ? "if(!this.dataset.fb){this.dataset.fb='1';this.removeAttribute('srcset');this.src=this.dataset.fallback;}" : undefined}
+  />
+)}

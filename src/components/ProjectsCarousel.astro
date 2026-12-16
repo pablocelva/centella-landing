@@ -1,8 +1,7 @@
 ---
-import { Image } from 'astro:assets';
+import SmartCoverImage from './SmartCoverImage.astro';
 import { formatDisplayYear, getProyectos } from '../lib/data/proyectos';
 import type { ProyectoItem } from '../lib/schemas';
-import { resolveImageSource } from '../utils/images';
 import styles from './ProjectsCarousel.module.css';
 
 interface Props {
@@ -151,7 +150,6 @@ const carouselSets = [
               aria-hidden={set.isHidden ? 'true' : undefined}
             >
               {displayProjects.map((project, idx) => {
-                const resolvedCover = resolveImageSource(project.coverImage, { width: 440 });
                 const isEager = set.isCenter && idx < 5;
                 return (
                   <a
@@ -162,32 +160,19 @@ const carouselSets = [
                     draggable="false"
                   >
                     <div class={styles.imageWrapper}>
-                      {resolvedCover?.type === 'local' ? (
-                        <Image
-                          src={resolvedCover.asset}
-                          alt={set.isHidden ? '' : `Portada de ${project.title} por ${project.artist}`}
-                          width={440}
-                          height={440}
-                          format="webp"
-                          quality={80}
-                          class={styles.coverImg}
-                          loading={isEager ? 'eager' : 'lazy'}
-                          fetchpriority={isEager ? undefined : 'low'}
-                          draggable="false"
-                        />
-                      ) : (
-                        <img
-                          src={resolvedCover?.type === 'remote' ? resolvedCover.url : project.coverImage}
-                          alt={set.isHidden ? '' : `Portada de ${project.title} por ${project.artist}`}
-                          width="440"
-                          height="440"
-                          class={styles.coverImg}
-                          loading={isEager ? 'eager' : 'lazy'}
-                          fetchpriority={isEager ? undefined : 'low'}
-                          decoding="async"
-                          draggable="false"
-                        />
-                      )}
+                      <SmartCoverImage
+                        src={project.coverImage}
+                        fallbackSrc={project.fallbackCoverImage}
+                        alt={set.isHidden ? '' : `Portada de ${project.title} por ${project.artist}`}
+                        width={440}
+                        height={440}
+                        sizes="(max-width: 640px) 220px, 260px"
+                        quality={80}
+                        class={styles.coverImg}
+                        loading={isEager ? 'eager' : 'lazy'}
+                        fetchpriority={isEager ? undefined : 'low'}
+                        draggable={false}
+                      />
                       <div class={styles.hoverOverlay}>
                         <span class={styles.overlayMeta}>
                           {project.category} &bull; {formatDisplayYear(project.releaseDate)}
@@ -213,37 +198,24 @@ const carouselSets = [
       </div>
     ) : (
       <div class={styles.staticGrid}>
-        {filteredProjects.map((project) => {
-          const resolvedCover = resolveImageSource(project.coverImage, { width: 440 });
-          return (
+        {filteredProjects.map((project) => (
             <a
               href={`/proyectos/${project.slug}`}
               class={styles.card}
               title={`${project.title} — ${project.artist}`}
             >
               <div class={styles.imageWrapper}>
-                {resolvedCover?.type === 'local' ? (
-                  <Image
-                    src={resolvedCover.asset}
-                    alt={`Portada de ${project.title} por ${project.artist}`}
-                    width={440}
-                    height={440}
-                    format="webp"
-                    quality={80}
-                    class={styles.coverImg}
-                    loading="lazy"
-                  />
-                ) : (
-                  <img
-                    src={resolvedCover?.type === 'remote' ? resolvedCover.url : project.coverImage}
-                    alt={`Portada de ${project.title} por ${project.artist}`}
-                    width="440"
-                    height="440"
-                    class={styles.coverImg}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
+                <SmartCoverImage
+                  src={project.coverImage}
+                  fallbackSrc={project.fallbackCoverImage}
+                  alt={`Portada de ${project.title} por ${project.artist}`}
+                  width={440}
+                  height={440}
+                  sizes="(max-width: 640px) 220px, 260px"
+                  quality={80}
+                  class={styles.coverImg}
+                  loading="lazy"
+                />
                 <div class={styles.hoverOverlay}>
                   <span class={styles.overlayMeta}>
                     {project.category} &bull; {formatDisplayYear(project.releaseDate)}
@@ -261,8 +233,7 @@ const carouselSets = [
                 </div>
               </div>
             </a>
-          );
-        })}
+        ))}
       </div>
     )}
   </section>

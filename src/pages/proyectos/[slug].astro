@@ -1,9 +1,8 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import ProjectsCarousel from '../../components/ProjectsCarousel.astro';
+import SmartCoverImage from '../../components/SmartCoverImage.astro';
 import { formatDisplayYear, getProyectos } from '../../lib/data/proyectos';
-import { resolveImageSource } from '../../utils/images';
 import styles from './proyecto.module.css';
 
 export async function getStaticPaths() {
@@ -29,7 +28,6 @@ const reviewParagraphs = data.description
   .split(/\n{2,}/)
   .map((p: string) => p.trim())
   .filter(Boolean);
-const resolvedCover = resolveImageSource(data.coverImage, { width: 760 });
 ---
 
 <Layout
@@ -111,29 +109,18 @@ const resolvedCover = resolveImageSource(data.coverImage, { width: 760 });
         <!-- <span class={styles.showcaseTag}>[03] CARÁTULA OFICIAL // ARTWORK</span> -->
         
         <div style="margin: 20px 0; border: 1px solid var(--border-subtle); overflow: hidden; max-width: 380px; width: 100%; align-self: center;">
-          {resolvedCover?.type === 'local' ? (
-            <Image
-              src={resolvedCover.asset}
-              alt={`Arte de portada para ${data.title}`}
-              width={760}
-              height={760}
-              format="webp"
-              quality={85}
-              loading="eager"
-              fetchpriority="high"
-              style="width: 100%; height: auto; display: block;"
-            />
-          ) : (
-            <img
-              src={resolvedCover?.type === 'remote' ? resolvedCover.url : data.coverImage}
-              alt={`Arte de portada para ${data.title}`}
-              width="760"
-              height="760"
-              loading="eager"
-              fetchpriority="high"
-              style="width: 100%; height: auto; display: block;"
-            />
-          )}
+          <SmartCoverImage
+            src={data.coverImage}
+            fallbackSrc={data.fallbackCoverImage}
+            alt={`Arte de portada para ${data.title}`}
+            width={760}
+            height={760}
+            sizes="(max-width: 640px) 92vw, 380px"
+            quality={85}
+            loading="eager"
+            fetchpriority="high"
+            style="width: 100%; height: auto; display: block;"
+          />
         </div>
 
         <div class={styles.showcaseFooter}>
