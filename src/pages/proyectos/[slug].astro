@@ -3,21 +3,33 @@ import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import ProjectsCarousel from '../../components/ProjectsCarousel.astro';
 import { getCollection, render } from 'astro:content';
-import { resolveCoverImage } from '../../utils/images';
+import { getProyectos } from '../../lib/data/proyectos';
+import { resolveImageSource } from '../../utils/images';
 import styles from './proyecto.module.css';
 
 export async function getStaticPaths() {
-  const proyectos = await getCollection('proyectos');
+  const proyectos = await getProyectos();
+  const localEntries = await getCollection('proyectos');
+  const localBySlug = new Map(localEntries.map((e) => [e.id, e]));
+
   return proyectos.map((proyecto) => ({
-    params: { slug: proyecto.id },
-    props: { proyecto },
+    params: { slug: proyecto.slug },
+    props: {
+      proyecto: {
+        id: proyecto.slug,
+        body: proyecto.body,
+        data: proyecto,
+      },
+      localEntry: localBySlug.get(proyecto.slug),
+    },
   }));
 }
 
-const { proyecto } = Astro.props;
+const { proyecto, localEntry } = Astro.props;
 const { data } = proyecto;
-const { Content } = await render(proyecto);
-const resolvedCover = resolveCoverImage(data.coverImage);
+const rendered = localEntry ? await render(localEntry) : null;
+const Content = rendered?.Content;
+const resolvedCover = resolveImageSource(data.coverImage, { width: 760 });
 ---
 
 <Layout
@@ -82,9 +94,11 @@ const resolvedCover = resolveCoverImage(data.coverImage);
           <span class={styles.blockLabel}>RESEÑA</span>
           <!-- <span class={styles.blockLabel}>[02] RESEÑA</span> -->
           <p class={styles.description}>{data.description}</p>
-          <div style="margin-top: 16px; font-size: 14px; color: var(--text-muted); line-height: 1.7;">
-            <Content />
-          </div>
+          {Content && (
+            <div style="margin-top: 16px; font-size: 14px; color: var(--text-muted); line-height: 1.7;">
+              <Content />
+            </div>
+          )}
         </article>
       </div>
 
@@ -94,9 +108,9 @@ const resolvedCover = resolveCoverImage(data.coverImage);
         <!-- <span class={styles.showcaseTag}>[03] CARÁTULA OFICIAL // ARTWORK</span> -->
         
         <div style="margin: 20px 0; border: 1px solid var(--border-subtle); overflow: hidden; max-width: 380px; width: 100%; align-self: center;">
-          {resolvedCover ? (
+          {resolvedCover?.type === 'local' ? (
             <Image
-              src={resolvedCover}
+              src={resolvedCover.asset}
               alt={`Arte de portada para ${data.title}`}
               width={760}
               height={760}
@@ -108,7 +122,7 @@ const resolvedCover = resolveCoverImage(data.coverImage);
             />
           ) : (
             <img
-              src={data.coverImage}
+              src={resolvedCover?.type === 'remote' ? resolvedCover.url : data.coverImage}
               alt={`Arte de portada para ${data.title}`}
               width="760"
               height="760"

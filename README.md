@@ -1,95 +1,95 @@
-# Estudio Centella — Sitio Web y Catálogo Discográfico
+# Estudio Centella — Web, Catálogo Discográfico & Admin CMS (Jamstack Híbrido)
 
-![Astro](https://img.shields.io/badge/Astro_v7-BC52EE?style=for-the-badge&logo=astro&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js_24-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
-![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)
-![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![CSS Modules](https://img.shields.io/badge/CSS_Modules-000000?style=for-the-badge&logo=cssmodules&logoColor=white)
+![Astro](https://img.shields.io/badge/Astro-7.5.1-BC52EE?style=flat-square&logo=astro&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%2B%20RLS-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+![Cloudinary](https://img.shields.io/badge/Cloudinary-Signed%20Uploads-3448C5?style=flat-square&logo=cloudinary&logoColor=white)
+![Netlify](https://img.shields.io/badge/Netlify-Hybrid%20SSR%20%2B%20SSG-00C7B7?style=flat-square&logo=netlify&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-24%20LTS-339933?style=flat-square&logo=node.js&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-11-F69220?style=flat-square&logo=pnpm&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-10%2F10%20passed-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright%20E2E-2%2F2%20passed-2EAD33?style=flat-square&logo=playwright&logoColor=white)
+![CI/CD](https://img.shields.io/badge/GitHub%20Actions-CI%20%2B%20Netlify%20CD-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+![Coverage](https://img.shields.io/badge/Core%20Logic%20Coverage-Schemas%20%7C%20Repos%20%7C%20Images%20%7C%20E2E-success?style=flat-square)
 
-Aplicación web estática de alto rendimiento para **Estudio Centella** (producción musical, mezcla y consultoría artística en Santiago, Chile), construida con **Astro 7**, **Zod**, **pnpm**, **CSS Modules**, **TypeScript estricto** y **Content Collections**, preconfigurada para despliegue continuo en **Netlify**.
-
----
-
-## Índice de Secciones
-
-1. [Stack Tecnológico y Arquitectura](#stack-tecnológico-y-arquitectura)
-2. [Estructura del Proyecto](#estructura-del-proyecto)
-3. [Sistema de Diseño y Textura Visual](#sistema-de-diseño-y-textura-visual)
-4. [Colecciones de Contenido y Validación (Zod)](#colecciones-de-contenido-y-validación-zod)
-5. [Optimizaciones de Rendimiento](#optimizaciones-de-rendimiento)
-6. [Despliegue en Netlify](#despliegue-en-netlify)
-7. [Comandos de Desarrollo y Build](#comandos-de-desarrollo-y-build)
+Aplicación web híbrida, catálogo discográfico y **CMS autoadministrable** para **Estudio Centella** (producción musical, mezcla y consultoría artística en Santiago, Chile), construida bajo una arquitectura **Jamstack Híbrida / Serverless BaaS** enfocada en rendimiento extremo, seguridad en servidor, resiliencia con fallback local y mantenibilidad modular.
 
 ---
 
-## Stack Tecnológico y Arquitectura
+## Índice
 
-- **Framework**: [Astro 7](https://astro.build/) (`7.4.x`, Static Site Generation / SSG).
-- **Entorno de Ejecución**: Node.js `v24.22.2` LTS en desarrollo local y `NODE_VERSION = "24"` en Netlify (mínimo exigido por Astro 7: `>= 22.23.4`).
-- **Gestor de Paquetes**: `pnpm`.
-- **Validación de Esquemas**: [Zod](https://zod.dev/) importado desde `astro/zod` mediante Content Layer API (`glob` loader).
-- **Estilos**: CSS Modules (`*.module.css`) con alcance aislado por componente y variables globales de diseño en `src/styles/global.css`.
-- **Tipado Estricto**: Configuración `astro/tsconfigs/strict` verificada con `@astrojs/check`.
-- **Navegación y Persistencia**: Enrutamiento cliente con View Transitions (`<ClientRouter />`), precarga inteligente de rutas (`prefetch`) y sintetizador ambiental generativo con Web Audio API persistente entre páginas (`transition:persist`).
-- **SEO y Accesibilidad**: HTML5 semántico, metadatos OpenGraph/Twitter, URLs canónicas, datos estructurados Schema.org y soporte para modos de alto contraste (`forced-colors`) y movimiento reducido (`prefers-reduced-motion`).
+1. [Decisiones de Ingeniería](#decisiones-de-ingeniería)
+2. [Inicio Rápido (sin credenciales requeridas)](#inicio-rápido-sin-credenciales-requeridas)
+3. [Stack Tecnológico y Arquitectura por Capas](#stack-tecnológico-y-arquitectura-por-capas)
+4. [Sistema de Diseño y Textura Visual](#sistema-de-diseño-y-textura-visual)
+5. [Colecciones de Contenido, Supabase y Validación (Zod)](#colecciones-de-contenido-supabase-y-validación-zod)
+6. [Optimizaciones de Rendimiento](#optimizaciones-de-rendimiento)
+7. [Seguridad, Testing y CI/CD](#seguridad-testing-y-cicd)
+8. [Despliegue en Netlify](#despliegue-en-netlify)
+9. [Documentación Detallada (`docs/`)](#documentación-detallada-docs)
 
 ---
 
-## Estructura del Proyecto
+## Decisiones de Ingeniería
 
-```text
-centella-prod/
-├── public/
-│   ├── covers/            # Placeholders vectoriales SVG (OpenGraph por defecto)
-│   └── favicon.svg        # Favicon del estudio
-├── src/
-│   ├── assets/
-│   │   └── covers/        # Carátulas e imágenes de estudio procesadas por astro:assets
-│   ├── components/        # Componentes UI con CSS Modules
-│   │   ├── AmbientAudio.astro & AmbientAudio.module.css
-│   │   ├── Footer.astro & Footer.module.css
-│   │   ├── Header.astro & Header.module.css
-│   │   ├── ProjectCard.astro & ProjectCard.module.css
-│   │   ├── ProjectFilter.astro & ProjectFilter.module.css
-│   │   ├── ProjectGridCard.astro & ProjectGridCard.module.css
-│   │   ├── ProjectsCarousel.astro & ProjectsCarousel.module.css
-│   │   ├── SeoMeta.astro
-│   │   └── ServiceCard.astro & ServiceCard.module.css
-│   ├── content/           # Entradas Markdown validadas en build
-│   │   ├── proyectos/     # Fichas del catálogo discográfico (.md)
-│   │   └── servicios/     # Servicios, planes y modalidades (.md)
-│   ├── layouts/
-│   │   └── Layout.astro & Layout.module.css
-│   ├── pages/             # Rutas estáticas basadas en archivos
-│   │   ├── index.astro & index.module.css
-│   │   ├── acerca-de.astro & acerca-de.module.css
-│   │   ├── contacto.astro & contacto.module.css
-│   │   ├── 404.astro
-│   │   ├── proyectos/
-│   │   │   ├── index.astro & proyectos.module.css
-│   │   │   └── [slug].astro & proyecto.module.css
-│   │   └── servicios/
-│   │       ├── index.astro & servicios.module.css
-│   │       └── [slug].astro & servicio.module.css
-│   ├── styles/
-│   │   └── global.css     # Tokens de diseño, reset, textura y View Transitions
-│   ├── utils/
-│   │   └── images.ts      # Resolución de portadas hacia ImageMetadata (astro:assets)
-│   └── content.config.ts  # Esquemas Zod para proyectos y servicios
-├── astro.config.mjs       # Configuración de Astro y prefetching
-├── netlify.toml           # Configuración de build, Node 24, seguridad y caché
-├── tsconfig.json          # Configuración TypeScript estricta
-├── package.json           # Scripts y dependencias
-└── pnpm-lock.yaml         # Lockfile de dependencias
+Este proyecto resuelve un sitio corporativo + portafolio + panel administrador de producción **sin sobre-ingeniería ni costos de servidor**, aplicando estándares modernos:
+
+- **Arquitectura Híbrida (`@astrojs/netlify`):** todo el sitio público (`/`, `/proyectos/*`, `/servicios/*`, `/acerca-de`, `/contacto`) se compila a **HTML estático (SSG)** con cero bundle de frameworks JS en cliente; únicamente `/admin/*` y `/api/*` corren como **Serverless Functions (SSR)** bajo demanda.
+- **Resiliencia Total (Fallback Automático):** la capa de repositorios (`src/lib/data/`) consulta **Supabase** y fusiona por `slug` con las **Content Collections locales (`src/content/`)**. Si no hay credenciales `.env` o si un servicio externo falla, el sitio sigue compilando y operando sin caídas.
+- **Seguridad End-to-End:**
+  - Sesiones de administrador en **cookies `HttpOnly`, `Secure` y `SameSite=Lax`** (`@supabase/ssr`), nunca en `localStorage`.
+  - Middleware de servidor (`src/middleware.ts`) con verificación `supabase.auth.getUser()`, lista blanca `public.admin_users`, protección CSRF por origen y `Cache-Control: no-store` contra *bfcache*.
+  - **Row Level Security (RLS)** en PostgreSQL y **Signed Uploads (SHA-1)** en Cloudinary sin exponer `CLOUDINARY_API_SECRET`.
+- **Rendimiento & SEO:** imágenes optimizadas a WebP/AVIF (`<Image />` + Cloudinary `f_auto,q_auto`), View Transitions nativas, prefetch inteligente, caché inmutable de 1 año en `/_astro/*` y `noindex, nofollow` en `/admin`.
+- **Calidad & CI/CD:** código modular (< 250 líneas por componente), validación de contratos con **Zod**, tests unitarios con **Vitest**, E2E con **Playwright** y pipeline automático en **GitHub Actions + Netlify**.
+
+---
+
+## Inicio Rápido (sin credenciales requeridas)
+
+Puedes levantar el sitio completo en menos de 1 minuto; el fallback local se activa automáticamente si no existe `.env`:
+
+```bash
+git clone <url-del-repositorio>
+cd centella-prod
+pnpm install
+pnpm dev
 ```
+
+Abre `http://localhost:4321` en tu navegador. *(Para activar el CMS `/admin` con Supabase y Cloudinary, copia `.env.example` a `.env` siguiendo [`docs/guides/services-setup.md`](docs/guides/services-setup.md)).*
+
+### Comandos principales
+
+| Comando | Descripción |
+| :--- | :--- |
+| `pnpm dev` | Servidor de desarrollo en `http://localhost:4321` |
+| `pnpm check` | Verificación estricta de TypeScript y plantillas `.astro` (`@astrojs/check`) |
+| `pnpm test` | Ejecuta los 10 tests unitarios con **Vitest** |
+| `pnpm test:e2e` | Ejecuta los 2 tests E2E en Chromium con **Playwright** |
+| `pnpm build` | Compila rutas estáticas, imágenes WebP y función SSR de Netlify en `dist/` |
+| `pnpm preview` | Previsualiza el build de producción |
+
+---
+
+## Stack Tecnológico y Arquitectura por Capas
+
+- **Modelo Híbrido (`@astrojs/netlify`):** el sitio público se prerenderiza a HTML estático (SSG) y solo `/admin/*` y `/api/*` se ejecutan en servidor (SSR).
+- **Navegación y Audio Generativo:** View Transitions (`<ClientRouter />`), prefetch inteligente y sintetizador ambiental generativo con **Web Audio API** persistente entre páginas (`transition:persist`).
+- **Modularidad:** componentes y módulos acotados (< 250 líneas), estilos aislados con CSS Modules y lógica cliente desacoplada en `src/lib/client/`.
+
+| Capa | Ubicación | Responsabilidad |
+| :--- | :--- | :--- |
+| **Presentación & UI** | `src/pages/`, `src/components/`, `src/layouts/` | Páginas SSG públicas, panel `/admin` modularizado y CSS Modules |
+| **Lógica Cliente** | `src/lib/client/` | Módulos TS puros (`carousel.ts`, `adminCms.ts`, `cloudinaryUpload.ts`) |
+| **API & Seguridad** | `src/middleware.ts`, `src/pages/api/` | Auth `HttpOnly`, firma Cloudinary SHA-1, CRUD Zod y Build Hook |
+| **Datos & Contratos** | `src/lib/schemas.ts`, `src/lib/data/`, `src/utils/images.ts` | Validación Zod, repositorios Supabase + fallback local y helper Cloudinary |
+| **Infraestructura & QA** | `supabase/schema.sql`, `netlify.toml`, `.github/workflows/ci.yml`, `e2e/` | Esquema PostgreSQL + RLS, headers CDN, CI/CD y suite de pruebas |
 
 ---
 
 ## Sistema de Diseño y Textura Visual
 
-La identidad visual emplea una paleta editorial cálida y minimalista definida con propiedades personalizadas CSS en `src/styles/global.css`:
+La identidad visual emplea una paleta editorial cálida y minimalista definida con variables CSS en `src/styles/global.css`:
 
 ```css
 :root {
@@ -108,57 +108,42 @@ La identidad visual emplea una paleta editorial cálida y minimalista definida c
 }
 ```
 
-- **Grano de Papel (`body::before`)**: Superposición fija (`pointer-events: none`) con filtro SVG `feTurbulence` repetido en mosaicos de `160x160px`.
-- **Retícula de Puntos (`body::after`)**: Patrón sutil de `24x24px` generado con `radial-gradient`.
-- **Tipografías de Sistema**: Pilas nativas `sans-serif`, `serif` y `monospace` sin descarga de fuentes externas que bloqueen el primer pintado.
+- **Grano de Papel (`body::before`):** superposición fija (`pointer-events: none`) con filtro SVG `feTurbulence` en mosaicos de `160x160px`.
+- **Retícula de Puntos (`body::after`):** patrón sutil de `24x24px` generado con `radial-gradient`.
+- **Tipografías de Sistema:** pilas nativas `sans-serif`, `serif` y `monospace` sin descarga de fuentes externas que bloqueen el primer pintado.
 
 ---
 
-## Colecciones de Contenido y Validación (Zod)
+## Colecciones de Contenido, Supabase y Validación (Zod)
 
-Todo el frontmatter en `src/content/` se valida en tiempo de compilación mediante `src/content.config.ts` usando `astro/zod` y `glob`:
+Los contratos de datos se validan con **Zod** tanto en build-time (`src/content.config.ts`) como en runtime (`src/lib/schemas.ts`), fusionando **Supabase** (prioridad) con **Content Collections locales** (`src/content/*.md`) como fallback automático:
 
-- **`proyectos` (`src/content/proyectos/*.md`)**:
-  - Campos principales: `title`, `artist`, `year`, `category`, `coverImage`, `description`, `serviceBadges`, `streamingLinks`, `specs`, `featured`, `order`.
-  - Las rutas declaradas en `coverImage` (ej. `"/covers/archivo.jpg"`) se resuelven automáticamente hacia `src/assets/covers/` mediante `resolveCoverImage()` en `src/utils/images.ts`.
-- **`servicios` (`src/content/servicios/*.md`)**:
-  - Campos principales: `title`, `number`, `summary`, `details`, `tagline`, `active`, `order`, `image`, `note` y arreglo opcional `plans`.
-  - Cada modalidad en `plans` soporta `name`, `sessions`, `subtitle`, `description`, `details` (distribución de sesiones), `profile` (perfil del proyecto), `requirements` (requerimientos técnicos) y campos tarifarios (`basePrice`, `basePriceLabel`, `promoMixPrice`, `totalPromoPrice`, `bulkPrice`, `bulkLabel`, `highlight`).
+- **`proyectos` (`public.proyectos` + `src/content/proyectos/*.md`):** `slug`, `title`, `artist`, `year`, `category`, `coverImage`, `description`, `serviceBadges`, `streamingLinks`, `specs`, `featured`, `active`, `order`. Las imágenes se resuelven con `resolveImageSource()` priorizando Cloudinary (`f_auto,q_auto`) y cayendo a `src/assets/covers/`.
+- **`servicios` (`public.servicios` + `src/content/servicios/*.md`):** `slug`, `number`, `title`, `tagline`, `summary`, `details`, `image`, `note`, `plans`, `active`, `order`.
 
 ---
 
 ## Optimizaciones de Rendimiento
 
-El proyecto incorpora optimizaciones específicas de carga, decodificación de medios, uso del hilo principal y composición gráfica (incluyendo ajustes específicos para motores **WebKit / Safari en macOS**):
+1. **Imágenes WebP/AVIF (~96% de ahorro):** las portadas locales en `src/assets/` se procesan en build-time con `<Image />` y Sharp (`~6.6 MB` -> `~257 KB` en Home); las imágenes del CMS se entregan desde Cloudinary con `f_auto,q_auto,w_...,c_limit`.
+2. **LCP y CLS = 0:** `loading="eager"` + `fetchpriority="high"` sobre el pliegue, `loading="lazy"` + `fetchpriority="low"` fuera de pantalla y atributos `width`/`height` explícitos.
+3. **Fluidez en Safari (macOS) y View Transitions:** filtro `feTurbulence` optimizado (`numOctaves='1'`, mosaico `160x160px`) y transición única de opacidad sobre `root` (`120ms`/`150ms`).
+4. **Hilo Principal Despejado:** listeners con guardia singleton en `window`, `ResizeObserver` en caché para el carrusel e `IntersectionObserver` + `astro:before-preparation` para pausar `requestAnimationFrame` al salir del viewport o navegar.
+5. **Prefetch y Caché Inmutable:** `prefetchAll: true` (`hover`) + `data-astro-prefetch="viewport"` en navegación principal y `Cache-Control: public, max-age=31536000, immutable` en `/_astro/*`.
 
-### 1. Compresión y Dimensionamiento de Imágenes (`astro:assets` + WebP)
-- Las carátulas e imágenes locales ubicadas en `src/assets/covers/` se procesan en tiempo de compilación con el componente `<Image />` de Astro y Sharp, generando variantes **WebP** ajustadas exactamente al tamaño de visualización Retina 2x (`440x440` en carrusel, `520x520` en catálogo, `760x760` en detalle de proyecto y `900x675` en detalle de servicio).
-- Esta conversión redujo el peso total de portadas en el inicio de **~6.6 MB a ~257 KB** (~96% de ahorro; por ejemplo, portadas individuales de `3.83 MB` y `1.43 MB` pasaron a `29 KB` y `23 KB`).
-- Las fotografías externas de las tarjetas de servicios en el inicio utilizan parámetros ajustados (`w=760&q=75&auto=format`) junto con `<link rel="preconnect" href="https://images.unsplash.com" crossorigin />` para adelantar la negociación DNS/TLS.
+---
 
-### 2. Priorización de Carga y Estabilidad de Layout (LCP y CLS)
-- **Prioridad alta en elementos LCP**: La imagen principal sobre el pliegue en fichas de proyecto, páginas de servicio y primer ítem del catálogo utiliza `loading="eager"` y `fetchpriority="high"`.
-- **Despriorización fuera de pantalla**: Los grupos clonados y diapositivas inicialmente ocultas del carrusel horizontal usan `loading="lazy"` y `fetchpriority="low"` para no competir por ancho de banda con la navegación ni el documento principal.
-- Todas las imágenes declaran atributos `width` y `height` explícitos para reservar proporción y evitar saltos de diseño (CLS = 0).
+## Seguridad, Testing y CI/CD
 
-### 3. Fluidez de View Transitions y Renderizado en Safari (macOS)
-- **Textura SVG en mosaico ligero**: El filtro `feTurbulence` de `body::before` se limita a `numOctaves='1'` con `background-size: 160px 160px` y `background-repeat: repeat`, evitando que WebKit recalcule ruido fractal por CPU sobre millones de píxeles en pantallas Retina durante las capturas de transición.
-- **Capa única de transición**: Se eliminó la doble animación simultánea entre `root` y `<main>` dejando una única transición rápida de opacidad (`120ms` salida / `150ms` entrada) sobre `root`, evitando desplazamientos verticales del encabezado fijo y reduciendo la latencia percibida entre páginas.
-
-### 4. Hilo Principal Despejado y Ciclo de Vida de Scripts
-- **Delegación única sin fuga de eventos**: Los scripts interactivos (`Header.astro`, `ProjectFilter.astro`, `ProjectsCarousel.astro` y `AmbientAudio.astro`) registran sus listeners globales una sola vez mediante banderas en `window`, evitando acumulación de eventos o clonación repetida de nodos DOM al navegar con `<ClientRouter />`.
-- **Cero *layout thrashing* en el carrusel**: El ancho del grupo en `ProjectsCarousel.astro` se almacena en caché mediante `ResizeObserver` en lugar de consultar `offsetWidth` en cada cuadro a `60fps`.
-- **Pausa inteligente**: El bucle `requestAnimationFrame` del carrusel se detiene automáticamente al salir del viewport (`IntersectionObserver`) y se cancela de inmediato en el evento `astro:before-preparation` apenas el usuario hace clic en un enlace, liberando el hilo principal antes de iniciar la transición de página.
-
-### 5. Precarga de Rutas y Caché Inmutable en CDN
-- **Prefetching nativo**: Activado globalmente en `astro.config.mjs` (`prefetchAll: true`, `defaultStrategy: 'hover'`) y reforzado con `data-astro-prefetch="viewport"` en los 5 enlaces principales del encabezado para que el cambio entre secciones principales sea instantáneo en todos los navegadores (incluido Safari).
-- **Caché de larga duración**: Todos los recursos compilados con hash bajo `/_astro/*` (CSS, JS e imágenes WebP) se sirven con `Cache-Control: public, max-age=31536000, immutable`.
+- **Seguridad:** sesiones en cookies `HttpOnly`, `Secure` y `SameSite=Lax` (`@supabase/ssr`), verificación `supabase.auth.getUser()` + `public.admin_users`, protección CSRF por origen, `Cache-Control: no-store` contra *bfcache*, políticas **RLS** en PostgreSQL y **Signed Uploads (SHA-1)** en Cloudinary.
+- **Testing:** `10` tests unitarios en **Vitest** (esquemas Zod, repositorios con fallback, helper Cloudinary) + `2` tests E2E en **Playwright** (rutas públicas sin errores JS y protección de `/admin` y `/api/admin/*`).
+- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) ejecuta `pnpm check` -> `pnpm test` -> `pnpm build` en cada push/PR a `main`, integrado con deploy continuo y *Deploy Previews* en Netlify.
 
 ---
 
 ## Despliegue en Netlify
 
-El archivo `netlify.toml` define la versión requerida de Node.js para Astro 7, las cabeceras de seguridad y la política de caché para activos estáticos:
+`netlify.toml` define Node.js 24, cabeceras de seguridad y caché inmutable para activos compilados:
 
 ```toml
 [build]
@@ -181,34 +166,15 @@ El archivo `netlify.toml` define la versión requerida de Node.js para Astro 7, 
     Cache-Control = "public, max-age=31536000, immutable"
 ```
 
+Los cambios guardados desde `/admin` se publican en producción mediante un **Netlify Build Hook** (`NETLIFY_BUILD_HOOK_URL`).
+
 ---
 
-## Comandos de Desarrollo y Build
+## Documentación Detallada (`docs/`)
 
-### Instalar dependencias
-```bash
-pnpm install
-```
+Para mantener este README conciso, toda la documentación técnica profunda vive en `docs/`:
 
-### Servidor de desarrollo local
-```bash
-pnpm dev
-```
-Disponible en `http://localhost:4321`.
-
-### Verificar tipos y esquemas de contenido
-```bash
-pnpm astro check
-```
-Valida TypeScript estricto, plantillas `.astro` y el frontmatter de todas las colecciones Markdown.
-
-### Compilar versión de producción
-```bash
-pnpm build
-```
-Genera las rutas estáticas y las imágenes WebP optimizadas dentro de `dist/`.
-
-### Previsualizar el build de producción
-```bash
-pnpm preview
-```
+- **[Guía de Arquitectura y Árbol de Archivos](docs/guides/architecture.md)** — flujo híbrido SSG/SSR, árbol completo del proyecto, seguridad y rendimiento.
+- **[Guía de Configuración de Servicios](docs/guides/services-setup.md)** — guía paso a paso para Supabase (SQL + RLS + Auth), Cloudinary y Netlify.
+- **[Guía de Testing, QA y CI/CD](docs/guides/testing-and-ci.md)** — detalle de Vitest, Playwright E2E y pipeline de GitHub Actions.
+- **[Propuesta: Backup Automático y Fallback Multicapa](docs/proposals/backup-y-fallback-multicapa.md)** — hoja de ruta para sincronización periódica de Supabase hacia Git y fallback de imágenes en 3 niveles.

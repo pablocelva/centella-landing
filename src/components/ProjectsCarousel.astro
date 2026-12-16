@@ -1,10 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { resolveCoverImage } from '../utils/images';
+import { getProyectos } from '../lib/data/proyectos';
+import type { ProyectoItem } from '../lib/schemas';
+import { resolveImageSource } from '../utils/images';
 import styles from './ProjectsCarousel.module.css';
-
-type Proyecto = CollectionEntry<'proyectos'>;
 
 interface Props {
   serviceSlug?: string;
@@ -23,71 +22,52 @@ const {
   title: customTitle,
   tag: customTag,
   currentProjectId = '',
-  relatedServiceSlugs = []
+  relatedServiceSlugs = [],
 } = Astro.props;
 
-// Fetch all active/featured projects
-const allProjects = await getCollection('proyectos');
-const sortedProjects = allProjects.sort((a, b) => a.data.order - b.data.order);
+const sortedProjects = await getProyectos();
 
-// Exclude current project if specified (for single project detail pages)
 const eligibleProjects = currentProjectId
-  ? sortedProjects.filter(p => p.id !== currentProjectId)
+  ? sortedProjects.filter((p) => p.slug !== currentProjectId)
   : sortedProjects;
 
-// Filtering rules:
-let filteredProjects: Proyecto[] = eligibleProjects;
+let filteredProjects: ProyectoItem[] = eligibleProjects;
 
-if (relatedServiceSlugs && relatedServiceSlugs.length > 0) {
-  const matching = eligibleProjects.filter(project => {
-    const badges = project.data.serviceBadges || [];
-    return badges.some(b => relatedServiceSlugs.includes(b.slug));
-  });
+if (relatedServiceSlugs.length > 0) {
+  const matching = eligibleProjects.filter((project) =>
+    project.serviceBadges.some((b) => relatedServiceSlugs.includes(b.slug))
+  );
   filteredProjects = matching.length >= 3 ? matching : eligibleProjects;
 } else if (serviceSlug) {
   const isConsultoria = serviceSlug.includes('consultoria') || serviceSlug === '';
   filteredProjects = isConsultoria
     ? eligibleProjects
-    : eligibleProjects.filter(project => {
-        const badges = project.data.serviceBadges || [];
-        return badges.some(b => {
+    : eligibleProjects.filter((project) =>
+        project.serviceBadges.some((b) => {
           if (serviceSlug === 'produccion-musical') {
             return b.slug === 'produccion-musical' || b.slug.includes('produccion');
           }
-          if (serviceSlug === 'mezcla') {
-            return b.slug === 'mezcla';
-          }
+          if (serviceSlug === 'mezcla') return b.slug === 'mezcla';
           return b.slug === serviceSlug || b.slug.includes(serviceSlug);
-        });
-      });
+        })
+      );
 }
 
-// Determine dynamic heading tags & titles
 let displayTag = customTag;
 let displayTitle = customTitle;
 
 if (!displayTag) {
   if (relatedServiceSlugs.length > 0) {
-    displayTag = `PRODUCCIONES RELACIONADAS`;
+    displayTag = 'PRODUCCIONES RELACIONADAS';
   } else if (serviceSlug === 'produccion-musical') {
-    displayTag = `TRABAJOS DE PRODUCCIÓN MUSICAL`;
+    displayTag = 'TRABAJOS DE PRODUCCIÓN MUSICAL';
   } else if (serviceSlug === 'mezcla') {
-    displayTag = `TRABAJOS DE MEZCLA`;
+    displayTag = 'TRABAJOS DE MEZCLA';
   } else if (serviceSlug.includes('consultoria') || serviceSlug === '') {
-    displayTag = `CATÁLOGO DE PRODUCCIONES`;
+    displayTag = 'CATÁLOGO DE PRODUCCIONES';
   } else {
     displayTag = `[${sectionNumber}] PROYECTOS DESTACADOS // ${filteredProjects.length} TRABAJOS`;
   }
-  //   displayTag = `[${sectionNumber}] PRODUCCIONES RELACIONADAS // ${filteredProjects.length} OBRAS`;
-  // } else if (serviceSlug === 'produccion-musical') {
-  //   displayTag = `[${sectionNumber}] TRABAJOS DE PRODUCCIÓN MUSICAL // ${filteredProjects.length} PROYECTOS`;
-  // } else if (serviceSlug === 'mezcla') {
-  //   displayTag = `[${sectionNumber}] TRABAJOS DE MEZCLA DE AUDIO // ${filteredProjects.length} PROYECTOS`;
-  // } else if (serviceSlug.includes('consultoria') || serviceSlug === '') {
-  //   displayTag = `[${sectionNumber}] CATÁLOGO COMPLETO DE PROYECTOS // ${filteredProjects.length} PRODUCCIONES`;
-  // } else {
-  //   displayTag = `[${sectionNumber}] PROYECTOS DESTACADOS // ${filteredProjects.length} TRABAJOS`;
-  // }
 }
 
 if (!displayTitle) {
@@ -104,13 +84,17 @@ if (!displayTitle) {
   }
 }
 
-// Duplicate items in display set if count is small so group width W always exceeds viewport width
-let displayProjects: Proyecto[] = [...filteredProjects];
+let displayProjects: ProyectoItem[] = [...filteredProjects];
 while (displayProjects.length > 0 && displayProjects.length < 6) {
   displayProjects = [...displayProjects, ...filteredProjects];
 }
 
 const shouldAnimate = filteredProjects.length >= 2;
+const carouselSets = [
+  { key: 'primary', isHidden: false, isCenter: false },
+  { key: 'center', isHidden: true, isCenter: true },
+  { key: 'trailing', isHidden: true, isCenter: false },
+];
 ---
 
 {filteredProjects.length > 0 && (
@@ -151,202 +135,88 @@ const shouldAnimate = filteredProjects.length >= 2;
     {shouldAnimate ? (
       <div class={styles.trackWrapper} data-carousel-wrapper>
         <div class={styles.track} data-carousel-track>
-          {/* Primary Set (starts scrolled off-screen to the left) */}
-          <div class={styles.itemGroup} data-carousel-group>
-            {displayProjects.map((project: Proyecto) => {
-              const resolvedCover = resolveCoverImage(project.data.coverImage);
-              return (
-                <a
-                  href={`/proyectos/${project.id}`}
-                  class={styles.card}
-                  title={`${project.data.title} — ${project.data.artist}`}
-                  draggable="false"
-                >
-                  <div class={styles.imageWrapper}>
-                    {resolvedCover ? (
-                      <Image
-                        src={resolvedCover}
-                        alt={`Portada de ${project.data.title} por ${project.data.artist}`}
-                        width={440}
-                        height={440}
-                        format="webp"
-                        quality={80}
-                        class={styles.coverImg}
-                        loading="lazy"
-                        fetchpriority="low"
-                        draggable="false"
-                      />
-                    ) : (
-                      <img
-                        src={project.data.coverImage}
-                        alt={`Portada de ${project.data.title} por ${project.data.artist}`}
-                        width="440"
-                        height="440"
-                        class={styles.coverImg}
-                        loading="lazy"
-                        fetchpriority="low"
-                        decoding="async"
-                        draggable="false"
-                      />
-                    )}
-                    <div class={styles.hoverOverlay}>
-                      <span class={styles.overlayMeta}>
-                        {project.data.category} &bull; {project.data.year}
-                      </span>
-                      <span class={styles.overlayAction}>VER PROYECTO &rarr;</span>
+          {carouselSets.map((set) => (
+            <div
+              class={styles.itemGroup}
+              data-carousel-group={set.key === 'primary' ? '' : undefined}
+              aria-hidden={set.isHidden ? 'true' : undefined}
+            >
+              {displayProjects.map((project, idx) => {
+                const resolvedCover = resolveImageSource(project.coverImage, { width: 440 });
+                const isEager = set.isCenter && idx < 5;
+                return (
+                  <a
+                    href={`/proyectos/${project.slug}`}
+                    class={styles.card}
+                    tabindex={set.isHidden ? -1 : undefined}
+                    title={`${project.title} — ${project.artist}`}
+                    draggable="false"
+                  >
+                    <div class={styles.imageWrapper}>
+                      {resolvedCover?.type === 'local' ? (
+                        <Image
+                          src={resolvedCover.asset}
+                          alt={set.isHidden ? '' : `Portada de ${project.title} por ${project.artist}`}
+                          width={440}
+                          height={440}
+                          format="webp"
+                          quality={80}
+                          class={styles.coverImg}
+                          loading={isEager ? 'eager' : 'lazy'}
+                          fetchpriority={isEager ? undefined : 'low'}
+                          draggable="false"
+                        />
+                      ) : (
+                        <img
+                          src={resolvedCover?.type === 'remote' ? resolvedCover.url : project.coverImage}
+                          alt={set.isHidden ? '' : `Portada de ${project.title} por ${project.artist}`}
+                          width="440"
+                          height="440"
+                          class={styles.coverImg}
+                          loading={isEager ? 'eager' : 'lazy'}
+                          fetchpriority={isEager ? undefined : 'low'}
+                          decoding="async"
+                          draggable="false"
+                        />
+                      )}
+                      <div class={styles.hoverOverlay}>
+                        <span class={styles.overlayMeta}>
+                          {project.category} &bull; {project.year}
+                        </span>
+                        <span class={styles.overlayAction}>VER PROYECTO &rarr;</span>
+                      </div>
                     </div>
-                  </div>
-                  <div class={styles.cardInfo}>
-                    <h3 class={styles.artist}>{project.data.artist}</h3>
-                    <span class={styles.title}>{project.data.title}</span>
-                    <div class={styles.badgeRow}>
-                      {project.data.serviceBadges.slice(0, 2).map((badge: { slug: string; label: string }) => (
-                        <span class={styles.miniBadge}>[{badge.label}]</span>
-                      ))}
+                    <div class={styles.cardInfo}>
+                      <h3 class={styles.artist}>{project.artist}</h3>
+                      <span class={styles.title}>{project.title}</span>
+                      <div class={styles.badgeRow}>
+                        {project.serviceBadges.slice(0, 2).map((badge) => (
+                          <span class={styles.miniBadge}>[{badge.label}]</span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-
-          {/* Duplicate Set 1 (Center Working Set visible on initial scrollLeft = W) */}
-          <div class={styles.itemGroup} aria-hidden="true">
-            {displayProjects.map((project: Proyecto, idx: number) => {
-              const resolvedCover = resolveCoverImage(project.data.coverImage);
-              const isInitiallyHiddenSlide = idx >= 5;
-              return (
-                <a
-                  href={`/proyectos/${project.id}`}
-                  class={styles.card}
-                  tabindex="-1"
-                  title={`${project.data.title} — ${project.data.artist}`}
-                  draggable="false"
-                >
-                  <div class={styles.imageWrapper}>
-                    {resolvedCover ? (
-                      <Image
-                        src={resolvedCover}
-                        alt=""
-                        width={440}
-                        height={440}
-                        format="webp"
-                        quality={80}
-                        class={styles.coverImg}
-                        loading={isInitiallyHiddenSlide ? 'lazy' : 'eager'}
-                        fetchpriority={isInitiallyHiddenSlide ? 'low' : undefined}
-                        draggable="false"
-                      />
-                    ) : (
-                      <img
-                        src={project.data.coverImage}
-                        alt=""
-                        width="440"
-                        height="440"
-                        class={styles.coverImg}
-                        loading={isInitiallyHiddenSlide ? 'lazy' : 'eager'}
-                        fetchpriority={isInitiallyHiddenSlide ? 'low' : undefined}
-                        decoding="async"
-                        draggable="false"
-                      />
-                    )}
-                    <div class={styles.hoverOverlay}>
-                      <span class={styles.overlayMeta}>
-                        {project.data.category} &bull; {project.data.year}
-                      </span>
-                      <span class={styles.overlayAction}>VER PROYECTO &rarr;</span>
-                    </div>
-                  </div>
-                  <div class={styles.cardInfo}>
-                    <h3 class={styles.artist}>{project.data.artist}</h3>
-                    <span class={styles.title}>{project.data.title}</span>
-                    <div class={styles.badgeRow}>
-                      {project.data.serviceBadges.slice(0, 2).map((badge: { slug: string; label: string }) => (
-                        <span class={styles.miniBadge}>[{badge.label}]</span>
-                      ))}
-                    </div>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-
-          {/* Duplicate Set 2 (starts scrolled off-screen to the right) */}
-          <div class={styles.itemGroup} aria-hidden="true">
-            {displayProjects.map((project: Proyecto) => {
-              const resolvedCover = resolveCoverImage(project.data.coverImage);
-              return (
-                <a
-                  href={`/proyectos/${project.id}`}
-                  class={styles.card}
-                  tabindex="-1"
-                  title={`${project.data.title} — ${project.data.artist}`}
-                  draggable="false"
-                >
-                  <div class={styles.imageWrapper}>
-                    {resolvedCover ? (
-                      <Image
-                        src={resolvedCover}
-                        alt=""
-                        width={440}
-                        height={440}
-                        format="webp"
-                        quality={80}
-                        class={styles.coverImg}
-                        loading="lazy"
-                        fetchpriority="low"
-                        draggable="false"
-                      />
-                    ) : (
-                      <img
-                        src={project.data.coverImage}
-                        alt=""
-                        width="440"
-                        height="440"
-                        class={styles.coverImg}
-                        loading="lazy"
-                        fetchpriority="low"
-                        decoding="async"
-                        draggable="false"
-                      />
-                    )}
-                    <div class={styles.hoverOverlay}>
-                      <span class={styles.overlayMeta}>
-                        {project.data.category} &bull; {project.data.year}
-                      </span>
-                      <span class={styles.overlayAction}>VER PROYECTO &rarr;</span>
-                    </div>
-                  </div>
-                  <div class={styles.cardInfo}>
-                    <h3 class={styles.artist}>{project.data.artist}</h3>
-                    <span class={styles.title}>{project.data.title}</span>
-                    <div class={styles.badgeRow}>
-                      {project.data.serviceBadges.slice(0, 2).map((badge: { slug: string; label: string }) => (
-                        <span class={styles.miniBadge}>[{badge.label}]</span>
-                      ))}
-                    </div>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
+                  </a>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     ) : (
       <div class={styles.staticGrid}>
-        {filteredProjects.map((project: Proyecto) => {
-          const resolvedCover = resolveCoverImage(project.data.coverImage);
+        {filteredProjects.map((project) => {
+          const resolvedCover = resolveImageSource(project.coverImage, { width: 440 });
           return (
             <a
-              href={`/proyectos/${project.id}`}
+              href={`/proyectos/${project.slug}`}
               class={styles.card}
-              title={`${project.data.title} — ${project.data.artist}`}
+              title={`${project.title} — ${project.artist}`}
             >
               <div class={styles.imageWrapper}>
-                {resolvedCover ? (
+                {resolvedCover?.type === 'local' ? (
                   <Image
-                    src={resolvedCover}
-                    alt={`Portada de ${project.data.title} por ${project.data.artist}`}
+                    src={resolvedCover.asset}
+                    alt={`Portada de ${project.title} por ${project.artist}`}
                     width={440}
                     height={440}
                     format="webp"
@@ -356,8 +226,8 @@ const shouldAnimate = filteredProjects.length >= 2;
                   />
                 ) : (
                   <img
-                    src={project.data.coverImage}
-                    alt={`Portada de ${project.data.title} por ${project.data.artist}`}
+                    src={resolvedCover?.type === 'remote' ? resolvedCover.url : project.coverImage}
+                    alt={`Portada de ${project.title} por ${project.artist}`}
                     width="440"
                     height="440"
                     class={styles.coverImg}
@@ -367,16 +237,16 @@ const shouldAnimate = filteredProjects.length >= 2;
                 )}
                 <div class={styles.hoverOverlay}>
                   <span class={styles.overlayMeta}>
-                    {project.data.category} &bull; {project.data.year}
+                    {project.category} &bull; {project.year}
                   </span>
                   <span class={styles.overlayAction}>VER PROYECTO &rarr;</span>
                 </div>
               </div>
               <div class={styles.cardInfo}>
-                <h3 class={styles.artist}>{project.data.artist}</h3>
-                <span class={styles.title}>{project.data.title}</span>
+                <h3 class={styles.artist}>{project.artist}</h3>
+                <span class={styles.title}>{project.title}</span>
                 <div class={styles.badgeRow}>
-                  {project.data.serviceBadges.slice(0, 2).map((badge: { slug: string; label: string }) => (
+                  {project.serviceBadges.slice(0, 2).map((badge) => (
                     <span class={styles.miniBadge}>[{badge.label}]</span>
                   ))}
                 </div>
@@ -389,256 +259,7 @@ const shouldAnimate = filteredProjects.length >= 2;
   </section>
 )}
 
-<script is:inline>
-  (function () {
-    function cleanupAllCarousels() {
-      if (window.__centellaCarouselCleanups) {
-        window.__centellaCarouselCleanups.forEach(function (cleanup) {
-          try { cleanup(); } catch (e) {}
-        });
-      }
-      window.__centellaCarouselCleanups = [];
-    }
-
-    function setupCarousels() {
-      cleanupAllCarousels();
-
-      var carousels = document.querySelectorAll('[data-projects-carousel]');
-      if (!carousels.length) return;
-
-      carousels.forEach(function (carousel) {
-        var wrapper = carousel.querySelector('[data-carousel-wrapper]');
-        var firstGroup = carousel.querySelector('[data-carousel-group]');
-        var toggleBtn = carousel.querySelector('[data-carousel-toggle]');
-        var reverseBtn = carousel.querySelector('[data-carousel-reverse]');
-
-        if (!wrapper || !firstGroup) return;
-
-        var isManualPaused = false;
-        var isHovered = false;
-        var isTouching = false;
-        var isDragging = false;
-        var isPointerDown = false;
-        var isRealDrag = false;
-        var isInViewport = true;
-        var direction = 1;
-        var speed = 0.75;
-        var cachedGroupWidth = firstGroup.offsetWidth || 0;
-
-        var dragResumeTimeout;
-        var touchResumeTimeout;
-
-        function initScrollPos() {
-          cachedGroupWidth = firstGroup.offsetWidth || 0;
-          if (cachedGroupWidth > 0) {
-            if (wrapper.scrollLeft < cachedGroupWidth || wrapper.scrollLeft >= 2 * cachedGroupWidth) {
-              wrapper.scrollLeft = cachedGroupWidth;
-            }
-          }
-        }
-
-        initScrollPos();
-
-        var resizeObserver = null;
-        if ('ResizeObserver' in window) {
-          resizeObserver = new ResizeObserver(function () {
-            cachedGroupWidth = firstGroup.offsetWidth || 0;
-            if (cachedGroupWidth > 0 && (wrapper.scrollLeft < cachedGroupWidth || wrapper.scrollLeft >= 2 * cachedGroupWidth)) {
-              wrapper.scrollLeft = cachedGroupWidth;
-            }
-          });
-          resizeObserver.observe(firstGroup);
-        }
-
-        var intersectionObserver = null;
-        if ('IntersectionObserver' in window) {
-          intersectionObserver = new IntersectionObserver(function (entries) {
-            if (entries[0]) {
-              isInViewport = entries[0].isIntersecting;
-            }
-          });
-          intersectionObserver.observe(carousel);
-        }
-
-        function normalizeScroll() {
-          if (cachedGroupWidth <= 0) return;
-          if (wrapper.scrollLeft >= 2 * cachedGroupWidth) {
-            wrapper.scrollLeft -= cachedGroupWidth;
-          } else if (wrapper.scrollLeft < cachedGroupWidth) {
-            wrapper.scrollLeft += cachedGroupWidth;
-          }
-        }
-
-        function onScroll() {
-          normalizeScroll();
-        }
-        wrapper.addEventListener('scroll', onScroll, { passive: true });
-
-        var startX = 0;
-        var startY = 0;
-        var lastX = 0;
-
-        function onPointerDown(e) {
-          if (e.button !== 0) return;
-          isPointerDown = true;
-          isRealDrag = false;
-          startX = e.clientX;
-          startY = e.clientY;
-          lastX = e.clientX;
-          if (dragResumeTimeout) clearTimeout(dragResumeTimeout);
-        }
-
-        function onPointerMove(e) {
-          if (!isPointerDown) return;
-          var dx = e.clientX - lastX;
-          lastX = e.clientX;
-
-          if (!isRealDrag) {
-            var dist = Math.hypot(e.clientX - startX, e.clientY - startY);
-            if (dist > 8) {
-              isRealDrag = true;
-              isDragging = true;
-              wrapper.setAttribute('data-dragging', 'true');
-            }
-          }
-
-          if (isRealDrag) {
-            wrapper.scrollLeft -= dx;
-            normalizeScroll();
-          }
-        }
-
-        function stopDragging() {
-          if (!isPointerDown) return;
-          isPointerDown = false;
-          wrapper.removeAttribute('data-dragging');
-          if (isRealDrag) {
-            dragResumeTimeout = setTimeout(function () {
-              isDragging = false;
-              isRealDrag = false;
-            }, 1200);
-          } else {
-            isDragging = false;
-          }
-        }
-
-        wrapper.addEventListener('pointerdown', onPointerDown);
-        window.addEventListener('pointermove', onPointerMove);
-        window.addEventListener('pointerup', stopDragging);
-        window.addEventListener('pointercancel', stopDragging);
-
-        function onClick(e) {
-          if (isRealDrag) {
-            e.preventDefault();
-            e.stopPropagation();
-            isRealDrag = false;
-          }
-        }
-        wrapper.addEventListener('click', onClick, true);
-
-        function onTouchStart() {
-          isTouching = true;
-          if (touchResumeTimeout) clearTimeout(touchResumeTimeout);
-        }
-        function onTouchEnd() {
-          touchResumeTimeout = setTimeout(function () {
-            isTouching = false;
-          }, 1800);
-        }
-        wrapper.addEventListener('touchstart', onTouchStart, { passive: true });
-        wrapper.addEventListener('touchend', onTouchEnd, { passive: true });
-
-        function onPointerEnter(e) {
-          if (e.pointerType === 'mouse') {
-            isHovered = true;
-          }
-        }
-        function onPointerLeave(e) {
-          if (e.pointerType === 'mouse') {
-            isHovered = false;
-          }
-        }
-        wrapper.addEventListener('pointerenter', onPointerEnter);
-        wrapper.addEventListener('pointerleave', onPointerLeave);
-
-        function onToggleClick() {
-          isManualPaused = !isManualPaused;
-          if (toggleBtn) {
-            toggleBtn.textContent = isManualPaused ? '[▶]' : '[⏹]';
-          }
-        }
-        if (toggleBtn) {
-          toggleBtn.addEventListener('click', onToggleClick);
-        }
-
-        function onReverseClick() {
-          direction = -direction;
-          if (reverseBtn) {
-            reverseBtn.textContent = direction < 0 ? '[⇄]' : '[⇄]';
-          }
-        }
-        if (reverseBtn) {
-          reverseBtn.addEventListener('click', onReverseClick);
-        }
-
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          isManualPaused = true;
-          if (toggleBtn) toggleBtn.textContent = '[▶]';
-        }
-
-        var lastTime = performance.now();
-        var animFrameId;
-
-        function tick(now) {
-          var dt = Math.min((now - lastTime) / 1000, 0.1);
-          lastTime = now;
-
-          var shouldAutoScroll = isInViewport && !isManualPaused && !isHovered && !isTouching && !isDragging;
-
-          if (shouldAutoScroll && cachedGroupWidth > 0) {
-            var delta = speed * 60 * dt * direction;
-            wrapper.scrollLeft += delta;
-            normalizeScroll();
-          }
-
-          animFrameId = requestAnimationFrame(tick);
-        }
-
-        animFrameId = requestAnimationFrame(tick);
-
-        window.__centellaCarouselCleanups.push(function () {
-          cancelAnimationFrame(animFrameId);
-          if (resizeObserver) resizeObserver.disconnect();
-          if (intersectionObserver) intersectionObserver.disconnect();
-          if (dragResumeTimeout) clearTimeout(dragResumeTimeout);
-          if (touchResumeTimeout) clearTimeout(touchResumeTimeout);
-          wrapper.removeEventListener('scroll', onScroll);
-          wrapper.removeEventListener('pointerdown', onPointerDown);
-          window.removeEventListener('pointermove', onPointerMove);
-          window.removeEventListener('pointerup', stopDragging);
-          window.removeEventListener('pointercancel', stopDragging);
-          wrapper.removeEventListener('click', onClick, true);
-          wrapper.removeEventListener('touchstart', onTouchStart);
-          wrapper.removeEventListener('touchend', onTouchEnd);
-          wrapper.removeEventListener('pointerenter', onPointerEnter);
-          wrapper.removeEventListener('pointerleave', onPointerLeave);
-          if (toggleBtn) toggleBtn.removeEventListener('click', onToggleClick);
-          if (reverseBtn) reverseBtn.removeEventListener('click', onReverseClick);
-        });
-      });
-    }
-
-    if (!window.__centellaCarouselInitialized) {
-      window.__centellaCarouselInitialized = true;
-      // Pause animation immediately on navigation start so View Transition snapshots don't compete with 60fps scroll mutations
-      document.addEventListener('astro:before-preparation', cleanupAllCarousels);
-      document.addEventListener('astro:page-load', setupCarousels);
-    }
-
-    if (document.readyState === 'interactive' || document.readyState === 'complete') {
-      setupCarousels();
-    } else {
-      document.addEventListener('DOMContentLoaded', setupCarousels, { once: true });
-    }
-  })();
+<script>
+  import { initProjectsCarousel } from '../lib/client/carousel';
+  initProjectsCarousel();
 </script>

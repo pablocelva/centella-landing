@@ -1,8 +1,11 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import ProyectoForm from '../../components/admin/ProyectoForm.astro';
+import ServicioForm from '../../components/admin/ServicioForm.astro';
 import { createSupabaseServerClient } from '../../lib/supabase';
 import { getProyectos } from '../../lib/data/proyectos';
 import { getServicios } from '../../lib/data/servicios';
+import styles from './admin.module.css';
 
 export const prerender = false;
 
@@ -13,668 +16,92 @@ const servicios = await getServicios({ includeInactive: true, supabaseClient: su
 ---
 
 <AdminLayout title="Panel CMS — Estudio Centella" userEmail={user?.email}>
-  <div class="cms-wrap">
-    <section class="cms-top">
+  <div class={styles.cmsWrap} data-active-tab-class={styles.tabBtnActive}>
+    <section class={styles.cmsTop}>
       <div>
-        <span class="cms-tag">[PANEL DE ADMINISTRACIÓN]</span>
-        <h1 class="cms-heading">Gestión de Producciones y Servicios</h1>
+        <span class={styles.cmsTag}>[PANEL DE ADMINISTRACIÓN]</span>
+        <h1 class={styles.cmsHeading}>Gestión de Producciones y Servicios</h1>
       </div>
-      <div class="cms-tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="proyectos" role="tab" aria-selected="true">
+      <div class={styles.cmsTabs} role="tablist">
+        <button
+          type="button"
+          class:list={[styles.tabBtn, styles.tabBtnActive]}
+          data-tab="proyectos"
+          role="tab"
+          aria-selected="true"
+        >
           PROYECTOS ({proyectos.length})
         </button>
-        <button type="button" class="tab-btn" data-tab="servicios" role="tab" aria-selected="false">
+        <button
+          type="button"
+          class={styles.tabBtn}
+          data-tab="servicios"
+          role="tab"
+          aria-selected="false"
+        >
           SERVICIOS ({servicios.length})
         </button>
       </div>
     </section>
 
     <!-- TAB: PROYECTOS -->
-    <section id="tab-proyectos" class="tab-panel">
-      <div class="cms-grid">
-        <div class="list-panel">
-          <div class="panel-header">
+    <section data-tab-panel="proyectos">
+      <div class={styles.cmsGrid}>
+        <div class={styles.listPanel}>
+          <div class={styles.panelHeader}>
             <h2>Producciones registradas</h2>
-            <button type="button" id="newProyectoBtn" class="mini-btn">+ NUEVO</button>
+            <button type="button" id="newProyectoBtn" class={styles.miniBtn}>+ NUEVO</button>
           </div>
-          <div class="items-list" id="proyectosList">
+          <div class={styles.itemsList} id="proyectosList">
             {proyectos.map((p) => (
-              <button
-                type="button"
-                class="item-row"
-                data-proyecto={JSON.stringify(p)}
-              >
-                <span class="item-order">#{p.order}</span>
-                <div class="item-info">
-                  <strong>{p.title} {!p.active && <em class="item-hidden">[OCULTO]</em>}</strong>
+              <button type="button" class={styles.itemRow} data-proyecto={JSON.stringify(p)}>
+                <span class={styles.itemOrder}>#{p.order}</span>
+                <div class={styles.itemInfo}>
+                  <strong>{p.title} {!p.active && <em class={styles.itemHidden}>[OCULTO]</em>}</strong>
                   <span>{p.artist} &middot; {p.year}</span>
                 </div>
-                <span class="item-edit">EDITAR &rarr;</span>
+                <span class={styles.itemEdit}>EDITAR &rarr;</span>
               </button>
             ))}
           </div>
         </div>
 
-        <form id="proyectoForm" class="editor-panel">
-          <div class="panel-header">
-            <h2 id="proyectoFormTitle">Crear / Editar Producción</h2>
-            <button type="button" id="deleteProyectoBtn" class="mini-btn danger" hidden>ELIMINAR</button>
-          </div>
-
-          <div class="form-row">
-            <label class="field">
-              <span>SLUG (URL)</span>
-              <input name="slug" required placeholder="artista-nombre-tema" />
-            </label>
-            <label class="field">
-              <span>ORDEN</span>
-              <input name="order" type="number" value="1" required />
-            </label>
-          </div>
-
-          <div class="form-row">
-            <label class="field">
-              <span>TÍTULO</span>
-              <input name="title" required placeholder="Nombre del disco o single" />
-            </label>
-            <label class="field">
-              <span>ARTISTA</span>
-              <input name="artist" required placeholder="Nombre del artista" />
-            </label>
-          </div>
-
-          <div class="form-row">
-            <label class="field">
-              <span>AÑO</span>
-              <input name="year" required placeholder="2026" />
-            </label>
-            <label class="field">
-              <span>CATEGORÍA</span>
-              <input name="category" required placeholder="Producción & Mezcla" />
-            </label>
-          </div>
-
-          <label class="field">
-            <span>PORTADA (URL CLOUDINARY O FALLBACK LOCAL)</span>
-            <div class="upload-row">
-              <input name="coverImage" id="proyectoCoverInput" required placeholder="https://res.cloudinary.com/..." />
-              <label class="upload-btn">
-                SUBIR FOTO
-                <input type="file" id="proyectoFileInput" accept="image/*" hidden />
-              </label>
-            </div>
-            <small id="proyectoUploadStatus" class="hint"></small>
-          </label>
-
-          <label class="field">
-            <span>DESCRIPCIÓN</span>
-            <textarea name="description" rows="3" required></textarea>
-          </label>
-
-          <div class="form-checks">
-            <label><input type="checkbox" name="featured" checked /> Destacado</label>
-            <label><input type="checkbox" name="active" checked /> Activo (visible)</label>
-          </div>
-
-          <p id="proyectoStatus" class="status-msg" hidden></p>
-
-          <button type="submit" class="save-btn">GUARDAR PRODUCCIÓN</button>
-        </form>
+        <ProyectoForm />
       </div>
     </section>
 
     <!-- TAB: SERVICIOS -->
-    <section id="tab-servicios" class="tab-panel" hidden>
-      <div class="cms-grid">
-        <div class="list-panel">
-          <div class="panel-header">
+    <section data-tab-panel="servicios" hidden>
+      <div class={styles.cmsGrid}>
+        <div class={styles.listPanel}>
+          <div class={styles.panelHeader}>
             <h2>Servicios registrados</h2>
-            <button type="button" id="newServicioBtn" class="mini-btn">+ NUEVO</button>
+            <button type="button" id="newServicioBtn" class={styles.miniBtn}>+ NUEVO</button>
           </div>
-          <div class="items-list" id="serviciosList">
+          <div class={styles.itemsList} id="serviciosList">
             {servicios.map((s) => (
-              <button
-                type="button"
-                class="item-row"
-                data-servicio={JSON.stringify(s)}
-              >
-                <span class="item-order">[{s.number}]</span>
-                <div class="item-info">
-                  <strong>{s.title} {!s.active && <em class="item-hidden">[OCULTO]</em>}</strong>
+              <button type="button" class={styles.itemRow} data-servicio={JSON.stringify(s)}>
+                <span class={styles.itemOrder}>[{s.number}]</span>
+                <div class={styles.itemInfo}>
+                  <strong>{s.title} {!s.active && <em class={styles.itemHidden}>[OCULTO]</em>}</strong>
                   <span>{s.tagline}</span>
                 </div>
-                <span class="item-edit">EDITAR &rarr;</span>
+                <span class={styles.itemEdit}>EDITAR &rarr;</span>
               </button>
             ))}
           </div>
         </div>
 
-        <form id="servicioForm" class="editor-panel">
-          <div class="panel-header">
-            <h2 id="servicioFormTitle">Crear / Editar Servicio</h2>
-            <button type="button" id="deleteServicioBtn" class="mini-btn danger" hidden>ELIMINAR</button>
-          </div>
-
-          <div class="form-row">
-            <label class="field">
-              <span>SLUG (URL)</span>
-              <input name="slug" required placeholder="produccion-musical" />
-            </label>
-            <label class="field">
-              <span>NÚMERO</span>
-              <input name="number" required placeholder="01" />
-            </label>
-            <label class="field">
-              <span>ORDEN</span>
-              <input name="order" type="number" value="1" required />
-            </label>
-          </div>
-
-          <label class="field">
-            <span>TÍTULO</span>
-            <input name="title" required placeholder="Producción Musical" />
-          </label>
-
-          <label class="field">
-            <span>TAGLINE</span>
-            <input name="tagline" required placeholder="DIRECCIÓN ARTÍSTICA & ARREGLOS" />
-          </label>
-
-          <label class="field">
-            <span>IMAGEN DEL SERVICIO (CLOUDINARY O FALLBACK LOCAL)</span>
-            <div class="upload-row">
-              <input name="image" id="servicioImageInput" placeholder="https://res.cloudinary.com/..." />
-              <label class="upload-btn">
-                SUBIR FOTO
-                <input type="file" id="servicioFileInput" accept="image/*" hidden />
-              </label>
-            </div>
-            <small id="servicioUploadStatus" class="hint"></small>
-          </label>
-
-          <label class="field">
-            <span>RESUMEN</span>
-            <textarea name="summary" rows="3" required></textarea>
-          </label>
-
-          <label class="field">
-            <span>DETALLES (UNO POR LÍNEA)</span>
-            <textarea name="detailsText" rows="4" placeholder="Pre-producción: Análisis armónico..."></textarea>
-          </label>
-
-          <div class="form-checks">
-            <label><input type="checkbox" name="active" checked /> Activo (visible)</label>
-          </div>
-
-          <p id="servicioStatus" class="status-msg" hidden></p>
-
-          <button type="submit" class="save-btn">GUARDAR SERVICIO</button>
-        </form>
+        <ServicioForm />
       </div>
     </section>
   </div>
 
-  <style>
-    .cms-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
+  <div id="adminToast" class={styles.toast} role="status" aria-live="polite" hidden></div>
 
-    .cms-top {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--border-subtle);
-      padding-bottom: 20px;
-    }
-
-    .cms-tag {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      color: var(--text-light);
-    }
-
-    .cms-heading {
-      font-size: 26px;
-      font-weight: 500;
-      margin-top: 4px;
-    }
-
-    .cms-tabs {
-      display: flex;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      padding: 10px 16px;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background-color: var(--bg-dark);
-      color: var(--text-inverse);
-      border-color: var(--bg-dark);
-    }
-
-    .cms-grid {
-      display: grid;
-      grid-template-columns: 0.9fr 1.25fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    .list-panel,
-    .editor-panel {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-      padding-bottom: 12px;
-    }
-
-    .panel-header h2 {
-      font-size: 16px;
-      font-weight: 500;
-    }
-
-    .items-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .item-row {
-      width: 100%;
-      text-align: left;
-      background-color: var(--bg-canvas);
-      border: 1px solid var(--border-subtle);
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      transition: border-color var(--transition-fast);
-    }
-
-    .item-row:hover {
-      border-color: var(--border-strong);
-    }
-
-    .item-order {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-light);
-    }
-
-    .item-info {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .item-info strong {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-main);
-    }
-
-    .item-info span {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .item-hidden {
-      font-family: var(--font-mono);
-      font-style: normal;
-      font-size: 10px;
-      color: var(--text-light);
-      margin-left: 6px;
-    }
-
-    .item-edit {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-main);
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field span {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-    }
-
-    .field input,
-    .field textarea {
-      padding: 10px 12px;
-      border: 1px solid var(--border-subtle);
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
-      font-size: 13px;
-      font-family: inherit;
-    }
-
-    .upload-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .upload-row input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .upload-btn,
-    .mini-btn {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      padding: 8px 12px;
-      border: 1px solid var(--border-strong);
-      background-color: transparent;
-      color: var(--text-main);
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .mini-btn.danger {
-      border-color: #9b2c2c;
-      color: #9b2c2c;
-    }
-
-    .form-checks {
-      display: flex;
-      gap: 20px;
-      font-size: 13px;
-    }
-
-    .hint {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .status-msg {
-      font-size: 12px;
-      padding: 10px 12px;
-      border: 1px solid var(--border-strong);
-      background-color: var(--bg-canvas);
-    }
-
-    .save-btn {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      padding: 13px 20px;
-      background-color: var(--bg-dark);
-      color: var(--text-inverse);
-      border: 1px solid var(--bg-dark);
-      cursor: pointer;
-    }
-
-    @media (max-width: 900px) {
-      .cms-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
-
-  <script is:inline>
-    // Cambio de pestañas
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const tabPanels = document.querySelectorAll('.tab-panel');
-    tabBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-        tabBtns.forEach((b) => {
-          const isActive = b === btn;
-          b.classList.toggle('active', isActive);
-          b.setAttribute('aria-selected', String(isActive));
-        });
-        tabPanels.forEach((panel) => {
-          panel.hidden = panel.id !== `tab-${target}`;
-        });
-      });
-    });
-
-    // Helper de subida firmada a Cloudinary
-    async function uploadToCloudinary(file, folder, statusEl, targetInput) {
-      statusEl.textContent = 'Firmando subida segura...';
-      try {
-        const signRes = await fetch('/api/cloudinary/sign', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ folder }),
-        });
-        const signData = await signRes.json();
-        if (!signRes.ok) {
-          statusEl.textContent = signData.error || 'Error firmando subida';
-          return;
-        }
-
-        statusEl.textContent = 'Subiendo imagen a Cloudinary...';
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('api_key', signData.apiKey);
-        fd.append('timestamp', String(signData.timestamp));
-        fd.append('signature', signData.signature);
-        fd.append('folder', signData.folder);
-
-        const uploadRes = await fetch(
-          `https://api.cloudinary.com/v1_1/${signData.cloudName}/image/upload`,
-          { method: 'POST', body: fd }
-        );
-        const uploadData = await uploadRes.json();
-        if (!uploadRes.ok || !uploadData.secure_url) {
-          statusEl.textContent = uploadData.error?.message || 'Error subiendo a Cloudinary';
-          return;
-        }
-
-        targetInput.value = uploadData.secure_url;
-        statusEl.textContent = 'Imagen subida correctamente.';
-      } catch {
-        statusEl.textContent = 'Error de red durante la subida.';
-      }
-    }
-
-    document.getElementById('proyectoFileInput')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (file) {
-        uploadToCloudinary(
-          file,
-          'centella/covers',
-          document.getElementById('proyectoUploadStatus'),
-          document.getElementById('proyectoCoverInput')
-        );
-      }
-    });
-
-    document.getElementById('servicioFileInput')?.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (file) {
-        uploadToCloudinary(
-          file,
-          'centella/servicios',
-          document.getElementById('servicioUploadStatus'),
-          document.getElementById('servicioImageInput')
-        );
-      }
-    });
-
-    // Selección y CRUD de Proyectos
-    const proyectoForm = document.getElementById('proyectoForm');
-    const deleteProyectoBtn = document.getElementById('deleteProyectoBtn');
-    const proyectoStatus = document.getElementById('proyectoStatus');
-
-    document.querySelectorAll('#proyectosList .item-row').forEach((row) => {
-      row.addEventListener('click', () => {
-        const p = JSON.parse(row.getAttribute('data-proyecto'));
-        proyectoForm.slug.value = p.slug || '';
-        proyectoForm.order.value = p.order ?? 1;
-        proyectoForm.title.value = p.title || '';
-        proyectoForm.artist.value = p.artist || '';
-        proyectoForm.year.value = p.year || '';
-        proyectoForm.category.value = p.category || '';
-        proyectoForm.coverImage.value = p.coverImage || '';
-        proyectoForm.description.value = p.description || '';
-        proyectoForm.featured.checked = Boolean(p.featured);
-        proyectoForm.active.checked = p.active !== false;
-        deleteProyectoBtn.hidden = false;
-        proyectoStatus.hidden = true;
-      });
-    });
-
-    document.getElementById('newProyectoBtn')?.addEventListener('click', () => {
-      proyectoForm.reset();
-      deleteProyectoBtn.hidden = true;
-      proyectoStatus.hidden = true;
-    });
-
-    proyectoForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      proyectoStatus.hidden = false;
-      proyectoStatus.textContent = 'Guardando en Supabase...';
-
-      const payload = {
-        slug: proyectoForm.slug.value.trim(),
-        order: Number(proyectoForm.order.value) || 1,
-        title: proyectoForm.title.value.trim(),
-        artist: proyectoForm.artist.value.trim(),
-        year: proyectoForm.year.value.trim(),
-        category: proyectoForm.category.value.trim(),
-        coverImage: proyectoForm.coverImage.value.trim(),
-        description: proyectoForm.description.value.trim(),
-        featured: proyectoForm.featured.checked,
-        active: proyectoForm.active.checked,
-      };
-
-      const res = await fetch('/api/admin/proyectos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-      proyectoStatus.textContent = res.ok
-        ? 'Guardado correctamente. Recuerda presionar "PUBLICAR CAMBIOS" para actualizar el sitio público.'
-        : (json.error || 'Error al guardar');
-    });
-
-    deleteProyectoBtn?.addEventListener('click', async () => {
-      const slug = proyectoForm.slug.value.trim();
-      if (!slug || !confirm(`¿Eliminar el proyecto "${slug}"?`)) return;
-      const res = await fetch('/api/admin/proyectos', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug }),
-      });
-      if (res.ok) window.location.reload();
-    });
-
-    // Selección y CRUD de Servicios
-    const servicioForm = document.getElementById('servicioForm');
-    const deleteServicioBtn = document.getElementById('deleteServicioBtn');
-    const servicioStatus = document.getElementById('servicioStatus');
-
-    document.querySelectorAll('#serviciosList .item-row').forEach((row) => {
-      row.addEventListener('click', () => {
-        const s = JSON.parse(row.getAttribute('data-servicio'));
-        servicioForm.slug.value = s.slug || '';
-        servicioForm.number.value = s.number || '';
-        servicioForm.order.value = s.order ?? 1;
-        servicioForm.title.value = s.title || '';
-        servicioForm.tagline.value = s.tagline || '';
-        servicioForm.image.value = s.image || '';
-        servicioForm.summary.value = s.summary || '';
-        servicioForm.detailsText.value = Array.isArray(s.details) ? s.details.join('\n') : '';
-        servicioForm.active.checked = s.active !== false;
-        deleteServicioBtn.hidden = false;
-        servicioStatus.hidden = true;
-      });
-    });
-
-    document.getElementById('newServicioBtn')?.addEventListener('click', () => {
-      servicioForm.reset();
-      deleteServicioBtn.hidden = true;
-      servicioStatus.hidden = true;
-    });
-
-    servicioForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      servicioStatus.hidden = false;
-      servicioStatus.textContent = 'Guardando en Supabase...';
-
-      const details = servicioForm.detailsText.value
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean);
-
-      const payload = {
-        slug: servicioForm.slug.value.trim(),
-        number: servicioForm.number.value.trim(),
-        order: Number(servicioForm.order.value) || 1,
-        title: servicioForm.title.value.trim(),
-        tagline: servicioForm.tagline.value.trim(),
-        image: servicioForm.image.value.trim() || undefined,
-        summary: servicioForm.summary.value.trim(),
-        details,
-        active: servicioForm.active.checked,
-      };
-
-      const res = await fetch('/api/admin/servicios', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-      servicioStatus.textContent = res.ok
-        ? 'Guardado correctamente. Recuerda presionar "PUBLICAR CAMBIOS" para actualizar el sitio público.'
-        : (json.error || 'Error al guardar');
-    });
-
-    deleteServicioBtn?.addEventListener('click', async () => {
-      const slug = servicioForm.slug.value.trim();
-      if (!slug || !confirm(`¿Eliminar el servicio "${slug}"?`)) return;
-      const res = await fetch('/api/admin/servicios', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug }),
-      });
-      if (res.ok) window.location.reload();
-    });
+  <script>
+    import { initAdminCms } from '../../lib/client/adminCms';
+    const wrap = document.querySelector<HTMLElement>('[data-active-tab-class]');
+    initAdminCms(wrap?.dataset.activeTabClass ?? '');
   </script>
 </AdminLayout>

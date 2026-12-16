@@ -1,0 +1,72 @@
+---
+import styles from '../../pages/admin/admin.module.css';
+---
+
+<form id="proyectoForm" class={styles.editorPanel}>
+  <div class={styles.panelHeader}>
+    <h2 id="proyectoFormTitle">Crear / Editar Producción</h2>
+    <button type="button" id="deleteProyectoBtn" class:list={[styles.miniBtn, styles.danger]} hidden>
+      ELIMINAR
+    </button>
+  </div>
+
+  <div class={styles.formRow}>
+    <label class={styles.field}>
+      <span>SLUG (URL)</span>
+      <input name="slug" required placeholder="artista-nombre-tema" />
+    </label>
+    <label class={styles.field}>
+      <span>ORDEN</span>
+      <input name="order" type="number" value="1" required />
+    </label>
+  </div>
+
+  <div class={styles.formRow}>
+    <label class={styles.field}>
+      <span>TÍTULO</span>
+      <input name="projectTitle" required placeholder="Nombre del disco o single" />
+    </label>
+    <label class={styles.field}>
+      <span>ARTISTA</span>
+      <input name="artist" required placeholder="Nombre del artista" />
+    </label>
+  </div>
+
+  <div class={styles.formRow}>
+    <label class={styles.field}>
+      <span>AÑO</span>
+      <input name="year" required placeholder="2026" />
+    </label>
+    <label class={styles.field}>
+      <span>CATEGORÍA</span>
+      <input name="category" required placeholder="Producción & Mezcla" />
+    </label>
+  </div>
+
+  <label class={styles.field}>
+    <span>PORTADA (URL CLOUDINARY O FALLBACK LOCAL)</span>
+    <div class={styles.uploadRow}>
+      <input name="coverImage" id="proyectoCoverInput" required placeholder="https://res.cloudinary.com/..." />
+      <label class={styles.uploadBtn}>
+        SUBIR FOTO
+        <input type="file" id="proyectoFileInput" accept="image/*" hidden />
+      </label>
+    </div>
+    <small id="proyectoUploadStatus" class={styles.hint}></small>
+    <div id="proyectoPreviewBox" class={styles.previewBox} hidden>
+      <img id="proyectoPreviewImg" src="" alt="Vista previa de portada" class={styles.previewImg} />
+    </div>
+  </label>
+
+  <label class={styles.field}>
+    <span>DESCRIPCIÓN</span>
+    <textarea name="description" rows="3" required></textarea>
+  </label>
+
+  <div class={styles.formChecks}>
+    <label><input type="checkbox" name="featured" checked /> Destacado</label>
+    <label><input type="checkbox" name="active" checked /> Activo (visible)</label>
+  </div>
+
+  <button type="submit" class={styles.saveBtn}>GUARDAR PRODUCCIÓN</button>
+</form>

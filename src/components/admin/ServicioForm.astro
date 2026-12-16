@@ -1,0 +1,68 @@
+---
+import styles from '../../pages/admin/admin.module.css';
+---
+
+<form id="servicioForm" class={styles.editorPanel}>
+  <div class={styles.panelHeader}>
+    <h2 id="servicioFormTitle">Crear / Editar Servicio</h2>
+    <button type="button" id="deleteServicioBtn" class:list={[styles.miniBtn, styles.danger]} hidden>
+      ELIMINAR
+    </button>
+  </div>
+
+  <div class={styles.formRow}>
+    <label class={styles.field}>
+      <span>SLUG (URL)</span>
+      <input name="slug" required placeholder="produccion-musical" />
+    </label>
+    <label class={styles.field}>
+      <span>NÚMERO</span>
+      <input name="number" required placeholder="01" />
+    </label>
+    <label class={styles.field}>
+      <span>ORDEN</span>
+      <input name="order" type="number" value="1" required />
+    </label>
+  </div>
+
+  <label class={styles.field}>
+    <span>TÍTULO</span>
+    <input name="serviceTitle" required placeholder="Producción Musical" />
+  </label>
+
+  <label class={styles.field}>
+    <span>TAGLINE</span>
+    <input name="tagline" required placeholder="DIRECCIÓN ARTÍSTICA & ARREGLOS" />
+  </label>
+
+  <label class={styles.field}>
+    <span>IMAGEN DEL SERVICIO (CLOUDINARY O FALLBACK LOCAL)</span>
+    <div class={styles.uploadRow}>
+      <input name="image" id="servicioImageInput" placeholder="https://res.cloudinary.com/..." />
+      <label class={styles.uploadBtn}>
+        SUBIR FOTO
+        <input type="file" id="servicioFileInput" accept="image/*" hidden />
+      </label>
+    </div>
+    <small id="servicioUploadStatus" class={styles.hint}></small>
+    <div id="servicioPreviewBox" class={styles.previewBox} hidden>
+      <img id="servicioPreviewImg" src="" alt="Vista previa de servicio" class={styles.previewImg} />
+    </div>
+  </label>
+
+  <label class={styles.field}>
+    <span>RESUMEN</span>
+    <textarea name="summary" rows="3" required></textarea>
+  </label>
+
+  <label class={styles.field}>
+    <span>DETALLES (UNO POR LÍNEA)</span>
+    <textarea name="detailsText" rows="4" placeholder="Pre-producción: Análisis armónico..."></textarea>
+  </label>
+
+  <div class={styles.formChecks}>
+    <label><input type="checkbox" name="active" checked /> Activo (visible)</label>
+  </div>
+
+  <button type="submit" class={styles.saveBtn}>GUARDAR SERVICIO</button>
+</form>
