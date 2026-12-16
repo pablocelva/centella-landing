@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { createPublicSupabaseClient } from '../supabase';
 import { proyectoSchema, type ProyectoItem } from '../schemas';
 
@@ -69,12 +70,19 @@ async function getLocalProyectos(): Promise<ProyectoItem[]> {
     .sort((a, b) => a.order - b.order);
 }
 
+export interface GetProyectosOptions {
+  includeInactive?: boolean;
+  supabaseClient?: SupabaseClient | null;
+}
+
 /**
- * Obtiene todos los proyectos activos combinando Supabase (prioridad) con Content Collections locales (fallback).
+ * Obtiene proyectos combinando Supabase (prioridad) con Content Collections locales (fallback).
+ * En /admin se pasa includeInactive: true y el cliente autenticado para ver también borradores.
  */
-export async function getProyectos(): Promise<ProyectoItem[]> {
+export async function getProyectos(options: GetProyectosOptions = {}): Promise<ProyectoItem[]> {
+  const { includeInactive = false, supabaseClient } = options;
   const localItems = await getLocalProyectos();
-  const supabase = createPublicSupabaseClient();
+  const supabase = supabaseClient ?? createPublicSupabaseClient();
 
   if (supabase) {
     try {
@@ -92,7 +100,7 @@ export async function getProyectos(): Promise<ProyectoItem[]> {
         for (const row of data as SupabaseProyectoRow[]) {
           const mapped = mapSupabaseRow(row);
           if (!mapped) continue;
-          if (mapped.active) {
+          if (mapped.active || includeInactive) {
             bySlug.set(mapped.slug, mapped);
           } else {
             bySlug.delete(mapped.slug);

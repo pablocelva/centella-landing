@@ -1,13 +1,15 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import { createSupabaseServerClient } from '../../lib/supabase';
 import { getProyectos } from '../../lib/data/proyectos';
 import { getServicios } from '../../lib/data/servicios';
 
 export const prerender = false;
 
 const user = Astro.locals.user;
-const proyectos = await getProyectos();
-const servicios = await getServicios();
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const proyectos = await getProyectos({ includeInactive: true, supabaseClient: supabase });
+const servicios = await getServicios({ includeInactive: true, supabaseClient: supabase });
 ---
 
 <AdminLayout title="Panel CMS — Estudio Centella" userEmail={user?.email}>
@@ -44,7 +46,7 @@ const servicios = await getServicios();
               >
                 <span class="item-order">#{p.order}</span>
                 <div class="item-info">
-                  <strong>{p.title}</strong>
+                  <strong>{p.title} {!p.active && <em class="item-hidden">[OCULTO]</em>}</strong>
                   <span>{p.artist} &middot; {p.year}</span>
                 </div>
                 <span class="item-edit">EDITAR &rarr;</span>
@@ -138,7 +140,7 @@ const servicios = await getServicios();
               >
                 <span class="item-order">[{s.number}]</span>
                 <div class="item-info">
-                  <strong>{s.title}</strong>
+                  <strong>{s.title} {!s.active && <em class="item-hidden">[OCULTO]</em>}</strong>
                   <span>{s.tagline}</span>
                 </div>
                 <span class="item-edit">EDITAR &rarr;</span>
@@ -340,6 +342,14 @@ const servicios = await getServicios();
     .item-info span {
       font-size: 12px;
       color: var(--text-muted);
+    }
+
+    .item-hidden {
+      font-family: var(--font-mono);
+      font-style: normal;
+      font-size: 10px;
+      color: var(--text-light);
+      margin-left: 6px;
     }
 
     .item-edit {

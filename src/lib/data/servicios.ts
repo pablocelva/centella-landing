@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { createPublicSupabaseClient } from '../supabase';
 import { servicioSchema, type ServicioItem } from '../schemas';
 
@@ -64,12 +65,19 @@ async function getLocalServicios(): Promise<ServicioItem[]> {
     .sort((a, b) => a.order - b.order);
 }
 
+export interface GetServiciosOptions {
+  includeInactive?: boolean;
+  supabaseClient?: SupabaseClient | null;
+}
+
 /**
- * Obtiene todos los servicios activos combinando Supabase (prioridad) con Content Collections locales (fallback).
+ * Obtiene servicios combinando Supabase (prioridad) con Content Collections locales (fallback).
+ * En /admin se pasa includeInactive: true y el cliente autenticado para ver también borradores.
  */
-export async function getServicios(): Promise<ServicioItem[]> {
+export async function getServicios(options: GetServiciosOptions = {}): Promise<ServicioItem[]> {
+  const { includeInactive = false, supabaseClient } = options;
   const localItems = await getLocalServicios();
-  const supabase = createPublicSupabaseClient();
+  const supabase = supabaseClient ?? createPublicSupabaseClient();
 
   if (supabase) {
     try {
@@ -87,7 +95,7 @@ export async function getServicios(): Promise<ServicioItem[]> {
         for (const row of data as SupabaseServicioRow[]) {
           const mapped = mapSupabaseRow(row);
           if (!mapped) continue;
-          if (mapped.active) {
+          if (mapped.active || includeInactive) {
             bySlug.set(mapped.slug, mapped);
           } else {
             bySlug.delete(mapped.slug);
