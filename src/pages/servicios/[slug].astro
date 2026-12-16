@@ -4,26 +4,36 @@ import Layout from '../../layouts/Layout.astro';
 import ProjectsCarousel from '../../components/ProjectsCarousel.astro';
 import ContactBanner from '../../components/ContactBanner.astro';
 import { getCollection, render } from 'astro:content';
+import { getServicios } from '../../lib/data/servicios';
 import { resolveServiceStudioImage } from '../../utils/images';
 import styles from './servicio.module.css';
 
 export async function getStaticPaths() {
-  const servicios = await getCollection('servicios');
-  return servicios
-    .filter(servicio => servicio.data.active !== false)
-    .map(servicio => ({
-      params: { slug: servicio.id },
-      props: { servicio }
-    }));
+  const servicios = await getServicios();
+  const localEntries = await getCollection('servicios');
+  const localBySlug = new Map(localEntries.map((e) => [e.id, e]));
+
+  return servicios.map((servicio) => ({
+    params: { slug: servicio.slug },
+    props: {
+      servicio: {
+        id: servicio.slug,
+        body: servicio.body,
+        data: servicio,
+      },
+      localEntry: localBySlug.get(servicio.slug),
+    },
+  }));
 }
 
-const { servicio } = Astro.props;
+const { servicio, localEntry } = Astro.props;
 const { data } = servicio;
-const { Content } = await render(servicio);
+const rendered = localEntry ? await render(localEntry) : null;
+const Content = rendered?.Content;
 
 const plans = data.plans || [];
 const hasPlans = plans.length > 0;
-const hasMarkdownContent = Boolean(servicio.body && servicio.body.trim().length > 0);
+const hasMarkdownContent = Boolean(Content && servicio.body && servicio.body.trim().length > 0);
 const serviceImage = data.image || '/images-estudio/estudio-2.jpeg';
 const resolvedServiceImage = resolveServiceStudioImage(servicio.id, serviceImage);
 ---

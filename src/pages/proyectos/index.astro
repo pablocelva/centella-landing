@@ -2,20 +2,20 @@
 import Layout from '../../layouts/Layout.astro';
 import ProjectGridCard from '../../components/ProjectGridCard.astro';
 import ProjectFilter from '../../components/ProjectFilter.astro';
-import { getCollection } from 'astro:content';
+import { getProyectos } from '../../lib/data/proyectos';
 import styles from './proyectos.module.css';
 
-const allProjects = await getCollection('proyectos');
+const allProjects = await getProyectos();
 const sortedProjects = allProjects.sort((a, b) => {
-  const yearA = parseInt(a.data.year, 10) || 0;
-  const yearB = parseInt(b.data.year, 10) || 0;
+  const yearA = parseInt(a.year, 10) || 0;
+  const yearB = parseInt(b.year, 10) || 0;
   if (yearB !== yearA) {
     return yearB - yearA; // Most recent year first
   }
-  return a.data.order - b.data.order;
+  return a.order - b.order;
 });
 
-const years = sortedProjects.map(p => parseInt(p.data.year, 10)).filter(y => !isNaN(y));
+const years = sortedProjects.map(p => parseInt(p.year, 10)).filter(y => !isNaN(y));
 const minYear = years.length > 0 ? Math.min(...years) : 2020;
 const maxYear = years.length > 0 ? Math.max(...years) : new Date().getFullYear();
 const yearRange = minYear === maxYear ? `${minYear}` : `${minYear} \u2013 ${maxYear}`;
@@ -52,13 +52,13 @@ const yearRange = minYear === maxYear ? `${minYear}` : `${minYear} \u2013 ${maxY
       <div class={styles.projectsGrid}>
         {sortedProjects.map((proyecto, index) => (
           <ProjectGridCard
-            id={proyecto.id}
-            title={proyecto.data.title}
-            artist={proyecto.data.artist}
-            year={proyecto.data.year}
-            category={proyecto.data.category}
-            coverImage={proyecto.data.coverImage}
-            serviceBadges={proyecto.data.serviceBadges}
+            id={proyecto.slug}
+            title={proyecto.title}
+            artist={proyecto.artist}
+            year={proyecto.year}
+            category={proyecto.category}
+            coverImage={proyecto.coverImage}
+            serviceBadges={proyecto.serviceBadges}
             index={index}
           />
         ))}

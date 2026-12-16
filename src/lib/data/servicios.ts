@@ -65,10 +65,10 @@ async function getLocalServicios(): Promise<ServicioItem[]> {
 }
 
 /**
- * Obtiene todos los servicios activos desde Supabase.
- * Si Supabase no está configurado, falla o no tiene filas aún, cae a Content Collections locales.
+ * Obtiene todos los servicios activos combinando Supabase (prioridad) con Content Collections locales (fallback).
  */
 export async function getServicios(): Promise<ServicioItem[]> {
+  const localItems = await getLocalServicios();
   const supabase = createPublicSupabaseClient();
 
   if (supabase) {
@@ -76,24 +76,32 @@ export async function getServicios(): Promise<ServicioItem[]> {
       const { data, error } = await supabase
         .from('servicios')
         .select('*')
-        .eq('active', true)
         .order('order', { ascending: true });
 
       if (!error && data && data.length > 0) {
-        const mapped = (data as SupabaseServicioRow[])
-          .map(mapSupabaseRow)
-          .filter((item): item is ServicioItem => item !== null);
-
-        if (mapped.length > 0) {
-          return mapped;
+        const bySlug = new Map<string, ServicioItem>();
+        for (const item of localItems) {
+          bySlug.set(item.slug, item);
         }
+
+        for (const row of data as SupabaseServicioRow[]) {
+          const mapped = mapSupabaseRow(row);
+          if (!mapped) continue;
+          if (mapped.active) {
+            bySlug.set(mapped.slug, mapped);
+          } else {
+            bySlug.delete(mapped.slug);
+          }
+        }
+
+        return Array.from(bySlug.values()).sort((a, b) => a.order - b.order);
       }
     } catch (err) {
       console.warn('[servicios] Error consultando Supabase, usando fallback local:', err);
     }
   }
 
-  return getLocalServicios();
+  return localItems;
 }
 
 export async function getServicioBySlug(slug: string): Promise<ServicioItem | undefined> {

@@ -86,5 +86,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     email: user.email ?? adminRecord.email,
   };
 
-  return next();
+  const response = await next();
+  response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  response.headers.set('Pragma', 'no-cache');
+  return response;
 });
