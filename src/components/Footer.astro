@@ -1,5 +1,11 @@
 ---
 import styles from './Footer.module.css';
+
+const contactEmail = 'acaballerogonz@gmail.com';
+const whatsappUrl =
+  'https://wa.me/56950319736?text=Hola%2C%20te%20escribo%20desde%20la%20web%20de%20Estudio%20Centella%20para%20consultar%20por%20un%20proyecto.';
+const spotifyPlaylistUrl =
+  'https://open.spotify.com/playlist/4BKpFNaMTqVpZTgHDjscBo?si=90_AfC_gT_in0xqiOaKe0g&pi=qTD2sv9tRyi2h&nd=1&dlsi=015ac77f1ae94e3c';
 ---
 
 <footer class={styles.footer}>
@@ -19,28 +25,58 @@ import styles from './Footer.module.css';
         <li><a href="/servicios" class={styles.link}>Servicios</a></li>
         <li><a href="/acerca-de" class={styles.link}>Acerca de</a></li>
         <li><a href="/contacto" class={styles.link}>Contacto</a></li>
-        <!-- <li><a href="/" class={styles.link}>[01] Inicio</a></li>
-        <li><a href="/proyectos" class={styles.link}>[02] Proyectos</a></li>
-        <li><a href="/servicios" class={styles.link}>[03] Servicios</a></li>
-        <li><a href="/acerca-de" class={styles.link}>[04] Acerca de</a></li>
-        <li><a href="/contacto" class={styles.link}>[05] Contacto</a></li> -->
       </ul>
     </div>
 
     <div>
       <h4 class={styles.colTitle}>Ubicación &amp; Contacto</h4>
       <ul class={styles.links}>
-        <li><a href="/contacto" class={styles.link}>contacto@estudiocentella.cl</a></li>
         <li><span class={styles.link}>Santiago, Chile</span></li>
+        <li>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class={styles.link}>
+            WhatsApp / Mensaje Directo
+          </a>
+        </li>
+        <li>
+          <button
+            type="button"
+            class={styles.link}
+            data-copy-email={contactEmail}
+            title="Haz clic para copiar el correo electrónico"
+            style="background: none; border: none; padding: 0; cursor: pointer; text-align: left;"
+          >
+            Correo Electrónico
+          </button>
+        </li>
         <li><a href="https://instagram.com/estudiocentella" target="_blank" rel="noopener noreferrer" class={styles.link}>Instagram / @estudiocentella</a></li>
-        <li><a href="https://spotify.com" target="_blank" rel="noopener noreferrer" class={styles.link}>Spotify / Studio Playlist</a></li>
+        <li><a href={spotifyPlaylistUrl} target="_blank" rel="noopener noreferrer" class={styles.link}>Spotify / Studio Playlist</a></li>
       </ul>
     </div>
   </div>
 
   <div class={styles.bottomBar}>
     <span>&copy; {new Date().getFullYear()} Estudio Centella. Santiago, Chile.</span>
-    <!-- <span>Producción Musical</span> -->
     <span>Diseño y Desarrollo por <a href="https://celvadev.netlify.app" target="_blank" rel="noopener noreferrer"><strong>CELVADEV</strong></a></span>
   </div>
 </footer>
+
+<script is:inline>
+  (function () {
+    if (!window.__centellaFooterCopyInit) {
+      window.__centellaFooterCopyInit = true;
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-copy-email]') : null;
+        if (!btn) return;
+        var email = btn.getAttribute('data-copy-email');
+        if (!email || !navigator.clipboard) return;
+        navigator.clipboard.writeText(email).then(function () {
+          var original = btn.textContent;
+          btn.textContent = '¡Correo copiado!';
+          setTimeout(function () {
+            btn.textContent = original;
+          }, 2000);
+        });
+      });
+    }
+  })();
+</script>
