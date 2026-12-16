@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS public.proyectos (
   slug TEXT NOT NULL UNIQUE,
   title TEXT NOT NULL,
   artist TEXT NOT NULL,
-  year TEXT NOT NULL,
+  release_date TEXT NOT NULL,
   category TEXT NOT NULL CHECK (category IN ('Álbum', 'EP', 'Single')),
   cover_image TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',

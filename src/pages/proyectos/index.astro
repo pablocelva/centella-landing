@@ -8,7 +8,7 @@ import styles from './proyectos.module.css';
 const sortedProjects = await getProyectos();
 
 const years = sortedProjects
-  .map((p) => parseInt(formatDisplayYear(p.year), 10))
+  .map((p) => parseInt(formatDisplayYear(p.releaseDate), 10))
   .filter((y) => !isNaN(y));
 const minYear = years.length > 0 ? Math.min(...years) : 2020;
 const maxYear = years.length > 0 ? Math.max(...years) : new Date().getFullYear();
@@ -49,7 +49,7 @@ const yearRange = minYear === maxYear ? `${minYear}` : `${minYear} \u2013 ${maxY
             id={proyecto.slug}
             title={proyecto.title}
             artist={proyecto.artist}
-            year={formatDisplayYear(proyecto.year)}
+            year={formatDisplayYear(proyecto.releaseDate)}
             category={proyecto.category}
             coverImage={proyecto.coverImage}
             serviceBadges={proyecto.serviceBadges}

@@ -26,8 +26,8 @@ vi.mock('astro:content', () => ({
         data: {
           title: 'Disco Local',
           artist: 'Artista Local',
-          year: '2025',
-          category: 'Álbum LP',
+          releaseDate: '2025-01-01',
+          category: 'Álbum',
           coverImage: '/covers/local.jpg',
           description: 'Desc local',
           serviceBadges: [{ slug: 'mezcla', label: 'Mezcla' }],

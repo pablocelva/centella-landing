@@ -59,7 +59,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         slug: p.slug,
         title: p.title,
         artist: p.artist,
-        year: p.year,
+        release_date: p.releaseDate,
         category: p.category,
         cover_image: p.coverImage,
         description: p.description,

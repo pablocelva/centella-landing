@@ -7,10 +7,10 @@ const proyectos = defineCollection({
   schema: z.object({
     title: z.string(),
     artist: z.string(),
-    year: z.string(),
-    category: z.string(),
+    releaseDate: z.string(),
+    category: z.enum(['Álbum', 'EP', 'Single']),
     coverImage: z.string(),
-    description: z.string(),
+    description: z.string().default(''),
     serviceBadges: z.array(z.object({
       slug: z.string(),
       label: z.string()
@@ -19,12 +19,8 @@ const proyectos = defineCollection({
       platform: z.string(),
       url: z.string()
     })),
-    specs: z.array(z.object({
-      label: z.string(),
-      value: z.string()
-    })),
-    featured: z.boolean().default(true),
-    order: z.number().default(1)
+    featured: z.boolean().default(false),
+    order: z.number().optional()
   })
 });
 

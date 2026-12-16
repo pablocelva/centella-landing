@@ -120,7 +120,7 @@ export function initAdminCms(activeTabClass: string): void {
       (proyectoForm.elements.namedItem('category') as HTMLSelectElement).value = p.category || 'Álbum';
       (proyectoForm.elements.namedItem('projectTitle') as HTMLInputElement).value = p.title || '';
       (proyectoForm.elements.namedItem('artist') as HTMLInputElement).value = p.artist || '';
-      (proyectoForm.elements.namedItem('year') as HTMLInputElement).value = toDateInputValue(p.year);
+      (proyectoForm.elements.namedItem('releaseDate') as HTMLInputElement).value = toDateInputValue(p.releaseDate);
       (proyectoForm.elements.namedItem('order') as HTMLInputElement).value = p.order ? String(p.order) : '';
       (proyectoForm.elements.namedItem('coverImage') as HTMLInputElement).value = p.coverImage || '';
       (proyectoForm.elements.namedItem('description') as HTMLTextAreaElement).value = p.description || '';
@@ -198,7 +198,7 @@ export function initAdminCms(activeTabClass: string): void {
       category: String(fd.get('category') ?? 'Álbum'),
       title: String(fd.get('projectTitle') ?? '').trim(),
       artist: String(fd.get('artist') ?? '').trim(),
-      year: String(fd.get('year') ?? '').trim(),
+      releaseDate: String(fd.get('releaseDate') ?? '').trim(),
       coverImage: String(fd.get('coverImage') ?? '').trim(),
       description: String(fd.get('description') ?? '').trim(),
       serviceBadges,

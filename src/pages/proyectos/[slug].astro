@@ -21,7 +21,7 @@ export async function getStaticPaths() {
 
 const { proyecto } = Astro.props;
 const { data } = proyecto;
-const displayYear = formatDisplayYear(data.year);
+const displayYear = formatDisplayYear(data.releaseDate);
 const seoDescription =
   data.description.trim() ||
   `${data.title} por ${data.artist} (${displayYear}) — ${data.category} en Estudio Centella.`;

@@ -17,7 +17,7 @@ export const proyectoSchema = z.object({
   slug: z.string().min(1),
   title: z.string().min(1),
   artist: z.string().min(1),
-  year: z.string().min(4),
+  releaseDate: z.string().min(4),
   category: z.enum(PROYECTO_CATEGORIES),
   coverImage: z.string().min(1),
   description: z.string().default(''),

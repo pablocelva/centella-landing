@@ -1,13 +1,13 @@
 import { getCollection } from 'astro:content';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createPublicSupabaseClient } from '../supabase';
-import { proyectoSchema, type ProyectoCategory, type ProyectoItem } from '../schemas';
+import { proyectoSchema, type ProyectoItem } from '../schemas';
 
 interface SupabaseProyectoRow {
   slug: string;
   title: string;
   artist: string;
-  year: string;
+  release_date: string;
   category: string;
   cover_image: string;
   description: string | null;
@@ -16,13 +16,6 @@ interface SupabaseProyectoRow {
   featured: boolean | null;
   active: boolean | null;
   order: number | null;
-}
-
-function normalizeCategory(raw: string): ProyectoCategory {
-  const lower = raw.toLowerCase();
-  if (lower.includes('ep')) return 'EP';
-  if (lower.includes('single') || lower.includes('sencillo')) return 'Single';
-  return 'Álbum';
 }
 
 /**
@@ -44,7 +37,7 @@ export function formatDisplayYear(yearOrDate: string): string {
 }
 
 function sortByDateDesc(a: ProyectoItem, b: ProyectoItem): number {
-  const dateDiff = getSortableDate(b.year).localeCompare(getSortableDate(a.year));
+  const dateDiff = getSortableDate(b.releaseDate).localeCompare(getSortableDate(a.releaseDate));
   if (dateDiff !== 0) return dateDiff;
   return a.title.localeCompare(b.title);
 }
@@ -54,8 +47,8 @@ function mapSupabaseRow(row: SupabaseProyectoRow): ProyectoItem | null {
     slug: row.slug,
     title: row.title,
     artist: row.artist,
-    year: row.year,
-    category: normalizeCategory(row.category),
+    releaseDate: row.release_date,
+    category: row.category,
     coverImage: row.cover_image,
     description: row.description ?? '',
     serviceBadges: row.service_badges ?? [],
@@ -76,26 +69,22 @@ function mapSupabaseRow(row: SupabaseProyectoRow): ProyectoItem | null {
 async function getLocalProyectos(): Promise<ProyectoItem[]> {
   const entries = await getCollection('proyectos');
   return entries
-    .map((entry) => {
-      const mergedDescription = [entry.data.description, entry.body?.trim()]
-        .filter(Boolean)
-        .join('\n\n');
-
-      return proyectoSchema.parse({
+    .map((entry) =>
+      proyectoSchema.parse({
         slug: entry.id,
         title: entry.data.title,
         artist: entry.data.artist,
-        year: entry.data.year,
-        category: normalizeCategory(entry.data.category),
+        releaseDate: entry.data.releaseDate,
+        category: entry.data.category,
         coverImage: entry.data.coverImage,
-        description: mergedDescription,
+        description: entry.data.description,
         serviceBadges: entry.data.serviceBadges,
         streamingLinks: entry.data.streamingLinks,
         featured: entry.data.featured,
         active: true,
         order: entry.data.order,
-      });
-    })
+      })
+    )
     .sort(sortByDateDesc);
 }
 
