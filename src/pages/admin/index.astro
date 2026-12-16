@@ -1,9 +1,7 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
-import ProyectoForm from '../../components/admin/ProyectoForm.astro';
-import ServicioForm from '../../components/admin/ServicioForm.astro';
 import { createSupabaseServerClient } from '../../lib/supabase';
-import { formatDisplayYear, getProyectos } from '../../lib/data/proyectos';
+import { getProyectos } from '../../lib/data/proyectos';
 import { getServicios } from '../../lib/data/servicios';
 import styles from './admin.module.css';
 
@@ -13,96 +11,64 @@ const user = Astro.locals.user;
 const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
 const proyectos = await getProyectos({ includeInactive: true, supabaseClient: supabase });
 const servicios = await getServicios({ includeInactive: true, supabaseClient: supabase });
-const serviceOptions = servicios.map((s) => ({ slug: s.slug, label: s.title }));
+
+const activeProyectos = proyectos.filter((p) => p.active).length;
+const featuredProyectos = proyectos.filter((p) => p.featured && p.active).length;
+const activeServicios = servicios.filter((s) => s.active).length;
 ---
 
-<AdminLayout title="Panel CMS — Estudio Centella" userEmail={user?.email}>
-  <div class={styles.cmsWrap} data-active-tab-class={styles.tabBtnActive}>
-    <section class={styles.cmsTop}>
-      <div>
-        <span class={styles.cmsTag}>[PANEL DE ADMINISTRACIÓN]</span>
-        <h1 class={styles.cmsHeading}>Gestión de Producciones y Servicios</h1>
+<AdminLayout title="Bienvenida — Panel CMS Estudio Centella" userEmail={user?.email}>
+  <div class={styles.cmsWrap}>
+    <section class={styles.welcomeHero}>
+      <div class={styles.welcomeHeroText}>
+        <span class={styles.cmsTag}>[PANEL DE ADMINISTRACIÓN // ESTUDIO CENTELLA]</span>
+        <h1 class={styles.cmsHeading}>Bienvenido al gestor de contenidos</h1>
+        <p class={styles.welcomeDesc}>
+          Administra el catálogo de producciones y los servicios del estudio. Al finalizar tus cambios, presiona <strong>PUBLICAR CAMBIOS</strong> en la barra superior para regenerar el sitio público.
+        </p>
       </div>
-      <div class={styles.cmsTabs} role="tablist">
-        <button
-          type="button"
-          class:list={[styles.tabBtn, styles.tabBtnActive]}
-          data-tab="proyectos"
-          role="tab"
-          aria-selected="true"
-        >
-          PROYECTOS ({proyectos.length})
-        </button>
-        <button
-          type="button"
-          class={styles.tabBtn}
-          data-tab="servicios"
-          role="tab"
-          aria-selected="false"
-        >
-          SERVICIOS ({servicios.length})
-        </button>
+
+      <div class={styles.kpiRow}>
+        <div class={styles.kpiCard}>
+          <span class={styles.kpiLabel}>PRODUCCIONES ACTIVAS</span>
+          <strong class={styles.kpiValue}>{activeProyectos}</strong>
+          <span class={styles.kpiSub}>de {proyectos.length} registradas</span>
+        </div>
+        <div class={styles.kpiCard}>
+          <span class={styles.kpiLabel}>DESTACADAS EN HOME</span>
+          <strong class={styles.kpiValue}>{featuredProyectos}</strong>
+          <span class={styles.kpiSub}>en carrusel principal</span>
+        </div>
+        <div class={styles.kpiCard}>
+          <span class={styles.kpiLabel}>SERVICIOS ACTIVOS</span>
+          <strong class={styles.kpiValue}>{activeServicios}</strong>
+          <span class={styles.kpiSub}>de {servicios.length} registrados</span>
+        </div>
       </div>
     </section>
 
-    <!-- TAB: PROYECTOS -->
-    <section data-tab-panel="proyectos">
-      <div class={styles.cmsGrid}>
-        <div class={styles.listPanel}>
-          <div class={styles.panelHeader}>
-            <h2>Producciones registradas</h2>
-            <button type="button" id="newProyectoBtn" class={styles.miniBtn}>+ NUEVO</button>
-          </div>
-          <div class={styles.itemsList} id="proyectosList">
-            {proyectos.map((p) => (
-              <button type="button" class={styles.itemRow} data-proyecto={JSON.stringify(p)}>
-                <span class={styles.itemOrder}>{p.featured ? `★${p.order ?? 1}` : formatDisplayYear(p.releaseDate)}</span>
-                <div class={styles.itemInfo}>
-                  <strong>{p.title} {!p.active && <em class={styles.itemHidden}>[OCULTO]</em>}</strong>
-                  <span>{p.artist} &middot; {p.category} &middot; {formatDisplayYear(p.releaseDate)}</span>
-                </div>
-                <span class={styles.itemEdit}>EDITAR &rarr;</span>
-              </button>
-            ))}
-          </div>
+    <section class={styles.welcomeGrid} aria-label="Accesos rápidos">
+      <a href="/admin/proyectos" class={styles.welcomeCard}>
+        <div class={styles.welcomeCardTop}>
+          <span class={styles.cmsTag}>[01] CATÁLOGO</span>
+          <span class={styles.itemEdit}>ABRIR PANEL &rarr;</span>
         </div>
+        <h2 class={styles.welcomeCardTitle}>Producciones y Proyectos</h2>
+        <p class={styles.welcomeDesc}>
+          Agrega nuevos lanzamientos, sube portadas a Cloudinary, edita enlaces de streaming y define qué obras aparecen en el carrusel del Home.
+        </p>
+      </a>
 
-        <ProyectoForm serviceOptions={serviceOptions} />
-      </div>
-    </section>
-
-    <!-- TAB: SERVICIOS -->
-    <section data-tab-panel="servicios" hidden>
-      <div class={styles.cmsGrid}>
-        <div class={styles.listPanel}>
-          <div class={styles.panelHeader}>
-            <h2>Servicios registrados</h2>
-            <button type="button" id="newServicioBtn" class={styles.miniBtn}>+ NUEVO</button>
-          </div>
-          <div class={styles.itemsList} id="serviciosList">
-            {servicios.map((s) => (
-              <button type="button" class={styles.itemRow} data-servicio={JSON.stringify(s)}>
-                <span class={styles.itemOrder}>[{s.number}]</span>
-                <div class={styles.itemInfo}>
-                  <strong>{s.title} {!s.active && <em class={styles.itemHidden}>[OCULTO]</em>}</strong>
-                  <span>{s.tagline}</span>
-                </div>
-                <span class={styles.itemEdit}>EDITAR &rarr;</span>
-              </button>
-            ))}
-          </div>
+      <a href="/admin/servicios" class={styles.welcomeCard}>
+        <div class={styles.welcomeCardTop}>
+          <span class={styles.cmsTag}>[02] SERVICIOS</span>
+          <span class={styles.itemEdit}>ABRIR PANEL &rarr;</span>
         </div>
-
-        <ServicioForm />
-      </div>
+        <h2 class={styles.welcomeCardTitle}>Servicios del Estudio</h2>
+        <p class={styles.welcomeDesc}>
+          Actualiza descripciones, detalles, imágenes y visibilidad de los servicios de producción musical, mezcla y consultoría.
+        </p>
+      </a>
     </section>
   </div>
-
-  <div id="adminToast" class={styles.toast} role="status" aria-live="polite" hidden></div>
-
-  <script>
-    import { initAdminCms } from '../../lib/client/adminCms';
-    const wrap = document.querySelector<HTMLElement>('[data-active-tab-class]');
-    initAdminCms(wrap?.dataset.activeTabClass ?? '');
-  </script>
 </AdminLayout>

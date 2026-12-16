@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import ConfirmDialog from '../components/admin/ConfirmDialog.astro';
 
 interface Props {
   title?: string;
@@ -8,6 +9,12 @@ interface Props {
 }
 
 const { title = 'Admin CMS — Estudio Centella', userEmail, showNav = true } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/admin';
+const adminNav = [
+  { href: '/admin', label: 'BIENVENIDA' },
+  { href: '/admin/proyectos', label: 'PROYECTOS' },
+  { href: '/admin/servicios', label: 'SERVICIOS' },
+];
 ---
 
 <!DOCTYPE html>
@@ -28,6 +35,20 @@ const { title = 'Admin CMS — Estudio Centella', userEmail, showNav = true } = 
               <span class="admin-badge">CMS</span>
               <a href="/admin" class="admin-title">ESTUDIO CENTELLA</a>
             </div>
+            <nav class="admin-tabs-nav" aria-label="Secciones del panel">
+              {adminNav.map((item) => {
+                const isActive = currentPath === item.href;
+                return (
+                  <a
+                    href={item.href}
+                    class:list={['admin-tab-link', { 'admin-tab-active': isActive }]}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+            </nav>
             <div class="admin-actions">
               {userEmail && <span class="admin-user">{userEmail}</span>}
               <a href="/" target="_blank" rel="noopener noreferrer" class="admin-btn-secondary">
@@ -48,7 +69,13 @@ const { title = 'Admin CMS — Estudio Centella', userEmail, showNav = true } = 
       </main>
     </div>
 
+    {showNav && <ConfirmDialog />}
+
     <style>
+      html {
+        scrollbar-gutter: stable;
+      }
+
       .admin-shell {
         min-height: 100vh;
         display: flex;
@@ -99,6 +126,38 @@ const { title = 'Admin CMS — Estudio Centella', userEmail, showNav = true } = 
         letter-spacing: 0.1em;
         color: var(--text-main);
         text-decoration: none;
+      }
+
+      .admin-tabs-nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .admin-tab-link {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        padding: 7px 14px;
+        color: var(--text-muted);
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      .admin-tab-link:hover {
+        color: var(--text-main);
+        border-color: var(--border-subtle);
+      }
+
+      .admin-tab-active {
+        background-color: var(--bg-dark);
+        color: var(--text-inverse);
+        border-color: var(--bg-dark);
+      }
+
+      .admin-tab-active:hover {
+        color: var(--text-inverse);
       }
 
       .admin-actions {
@@ -152,6 +211,46 @@ const { title = 'Admin CMS — Estudio Centella', userEmail, showNav = true } = 
         max-width: var(--max-width);
         margin: 0 auto;
         padding: 32px 24px 64px;
+      }
+
+      @media (max-width: 768px) {
+        .admin-header-inner {
+          flex-direction: column;
+          align-items: stretch;
+          padding: 14px 16px;
+          gap: 12px;
+        }
+
+        .admin-brand {
+          justify-content: center;
+        }
+
+        .admin-tabs-nav {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 6px;
+          width: 100%;
+        }
+
+        .admin-tab-link {
+          text-align: center;
+          padding: 9px 8px;
+          font-size: 10px;
+        }
+
+        .admin-actions {
+          justify-content: center;
+          width: 100%;
+        }
+
+        .admin-user {
+          width: 100%;
+          text-align: center;
+        }
+
+        .admin-main {
+          padding: 24px 16px 56px;
+        }
       }
     </style>
 

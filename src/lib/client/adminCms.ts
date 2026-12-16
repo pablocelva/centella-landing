@@ -29,25 +29,100 @@ function updatePreview(boxId: string, imgId: string, url?: string): void {
   }
 }
 
-export function initAdminCms(activeTabClass: string): void {
-  // 1. Pestañas
-  const tabBtns = document.querySelectorAll<HTMLButtonElement>('[data-tab]');
-  const tabPanels = document.querySelectorAll<HTMLElement>('[data-tab-panel]');
-  tabBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.tab;
-      tabBtns.forEach((b) => {
-        const isActive = b === btn;
-        b.classList.toggle(activeTabClass, isActive);
-        b.setAttribute('aria-selected', String(isActive));
-      });
-      tabPanels.forEach((panel) => {
-        panel.hidden = panel.dataset.tabPanel !== target;
-      });
-    });
+function askAdminConfirm(message: string, title = '¿Confirmar acción?'): Promise<boolean> {
+  const dialog = document.getElementById('adminConfirmDialog') as HTMLDialogElement | null;
+  const titleEl = document.getElementById('confirmDialogTitle');
+  const msgEl = document.getElementById('confirmDialogMessage');
+  const okBtn = document.getElementById('confirmOkBtn');
+  const cancelBtn = document.getElementById('confirmCancelBtn');
+
+  if (!dialog || !titleEl || !msgEl || !okBtn || !cancelBtn) {
+    return Promise.resolve(window.confirm(message));
+  }
+
+  titleEl.textContent = title;
+  msgEl.textContent = message;
+
+  return new Promise((resolve) => {
+    const cleanup = (result: boolean) => {
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      dialog.removeEventListener('cancel', onCancel);
+      dialog.close();
+      resolve(result);
+    };
+    const onOk = () => cleanup(true);
+    const onCancel = () => cleanup(false);
+
+    okBtn.addEventListener('click', onOk, { once: true });
+    cancelBtn.addEventListener('click', onCancel, { once: true });
+    dialog.addEventListener('cancel', onCancel, { once: true });
+    dialog.showModal();
+  });
+}
+
+function setupModalController(modalId: string, form: HTMLFormElement | null) {
+  const dialog = document.getElementById(modalId) as HTMLDialogElement | null;
+  let isDirty = false;
+
+  form?.addEventListener('input', () => {
+    isDirty = true;
+  });
+  form?.addEventListener('change', () => {
+    isDirty = true;
   });
 
-  // 2. Subidas firmadas a Cloudinary + Vista previa
+  async function tryClose(): Promise<void> {
+    if (!dialog) return;
+    if (isDirty) {
+      const ok = await askAdminConfirm(
+        'Tienes cambios sin guardar en este formulario. Si cierras ahora, se perderán.',
+        '¿Descartar cambios?'
+      );
+      if (!ok) return;
+    }
+    isDirty = false;
+    dialog.close();
+  }
+
+  dialog?.querySelector('[data-modal-close]')?.addEventListener('click', () => {
+    void tryClose();
+  });
+
+  // Cerrar al hacer clic fuera de la caja del modal (en el backdrop)
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) {
+      void tryClose();
+    }
+  });
+
+  // Interceptar Escape para pedir confirmación si hay cambios sin guardar
+  dialog?.addEventListener('cancel', (e) => {
+    if (isDirty) {
+      e.preventDefault();
+      void tryClose();
+    }
+  });
+
+  return {
+    open(titleText?: string) {
+      isDirty = false;
+      const titleEl = dialog?.querySelector<HTMLElement>('.admin-modal-title');
+      if (titleEl && titleText) titleEl.textContent = titleText;
+      dialog?.showModal();
+    },
+    markClean() {
+      isDirty = false;
+    },
+    close() {
+      isDirty = false;
+      dialog?.close();
+    },
+  };
+}
+
+export function initAdminCms(): void {
+  // 1. Subidas firmadas a Cloudinary + Vista previa
   const proyectoCoverInput = document.getElementById('proyectoCoverInput') as HTMLInputElement | null;
   const proyectoUploadStatus = document.getElementById('proyectoUploadStatus');
   document.getElementById('proyectoFileInput')?.addEventListener('change', async (e) => {
@@ -90,12 +165,13 @@ export function initAdminCms(activeTabClass: string): void {
     updatePreview('servicioPreviewBox', 'servicioPreviewImg', servicioImageInput.value);
   });
 
-  // 3. CRUD Proyectos
+  // 2. CRUD Proyectos (con Modal)
   const proyectoForm = document.getElementById('proyectoForm') as HTMLFormElement | null;
   const deleteProyectoBtn = document.getElementById('deleteProyectoBtn') as HTMLButtonElement | null;
   const featuredCheck = document.getElementById('proyectoFeaturedCheck') as HTMLInputElement | null;
   const orderField = document.getElementById('proyectoOrderField');
   const STREAMING_PLATFORMS = ['Spotify', 'Apple Music', 'YouTube', 'Bandcamp'] as const;
+  const proyectoModal = setupModalController('proyectoModal', proyectoForm);
 
   function syncOrderVisibility(): void {
     if (!orderField || !featuredCheck) return;
@@ -112,10 +188,10 @@ export function initAdminCms(activeTabClass: string): void {
     return match ? `${match[0]}-01-01` : '';
   }
 
-  document.querySelectorAll<HTMLButtonElement>('#proyectosList [data-proyecto]').forEach((row) => {
-    row.addEventListener('click', () => {
-      if (!proyectoForm || !row.dataset.proyecto) return;
-      const p = JSON.parse(row.dataset.proyecto);
+  document.querySelectorAll<HTMLButtonElement>('[data-edit-proyecto]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!proyectoForm || !btn.dataset.editProyecto) return;
+      const p = JSON.parse(btn.dataset.editProyecto);
       (proyectoForm.elements.namedItem('slug') as HTMLInputElement).value = p.slug || '';
       (proyectoForm.elements.namedItem('category') as HTMLSelectElement).value = p.category || 'Álbum';
       (proyectoForm.elements.namedItem('projectTitle') as HTMLInputElement).value = p.title || '';
@@ -127,7 +203,6 @@ export function initAdminCms(activeTabClass: string): void {
       (proyectoForm.elements.namedItem('featured') as HTMLInputElement).checked = Boolean(p.featured);
       (proyectoForm.elements.namedItem('active') as HTMLInputElement).checked = p.active !== false;
 
-      // Poblar badges seleccionables
       const selectedSlugs = new Set<string>(
         Array.isArray(p.serviceBadges) ? p.serviceBadges.map((b: { slug: string }) => b.slug) : []
       );
@@ -137,7 +212,6 @@ export function initAdminCms(activeTabClass: string): void {
           cb.checked = selectedSlugs.has(cb.value);
         });
 
-      // Poblar links de streaming por plataforma
       const linksMap = new Map<string, string>();
       if (Array.isArray(p.streamingLinks)) {
         p.streamingLinks.forEach((l: { platform: string; url: string }) => {
@@ -152,6 +226,7 @@ export function initAdminCms(activeTabClass: string): void {
       syncOrderVisibility();
       updatePreview('proyectoPreviewBox', 'proyectoPreviewImg', p.coverImage);
       if (deleteProyectoBtn) deleteProyectoBtn.hidden = false;
+      proyectoModal.open(`Editar: ${p.title}`);
     });
   });
 
@@ -160,6 +235,7 @@ export function initAdminCms(activeTabClass: string): void {
     syncOrderVisibility();
     updatePreview('proyectoPreviewBox', 'proyectoPreviewImg', '');
     if (deleteProyectoBtn) deleteProyectoBtn.hidden = true;
+    proyectoModal.open('Nueva Producción');
   });
 
   proyectoForm?.addEventListener('submit', async (e) => {
@@ -185,7 +261,7 @@ export function initAdminCms(activeTabClass: string): void {
     });
 
     if (streamingLinks.length === 0) {
-      showAdminToast('Agrega al menos 1 enlace de streaming (Spotify, Apple Music, YouTube o Bandcamp).', true);
+      showAdminToast('Agrega al menos 1 enlace de streaming.', true);
       return;
     }
 
@@ -215,7 +291,9 @@ export function initAdminCms(activeTabClass: string): void {
     });
     const json = (await res.json()) as { error?: string };
     if (res.ok) {
-      showAdminToast('Producción guardada. Presiona "PUBLICAR CAMBIOS" para actualizar el sitio.');
+      proyectoModal.close();
+      showAdminToast('Producción guardada. Recargando lista...');
+      setTimeout(() => window.location.reload(), 650);
     } else {
       showAdminToast(json.error || 'Error al guardar producción', true);
     }
@@ -224,23 +302,32 @@ export function initAdminCms(activeTabClass: string): void {
   deleteProyectoBtn?.addEventListener('click', async () => {
     if (!proyectoForm) return;
     const slug = (proyectoForm.elements.namedItem('slug') as HTMLInputElement).value.trim();
-    if (!slug || !confirm(`¿Eliminar el proyecto "${slug}"?`)) return;
+    if (!slug) return;
+    const confirmed = await askAdminConfirm(
+      `Se eliminará permanentemente la producción "${slug}" de Supabase.`,
+      '¿Eliminar producción?'
+    );
+    if (!confirmed) return;
     const res = await fetch('/api/admin/proyectos', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slug }),
     });
-    if (res.ok) window.location.reload();
+    if (res.ok) {
+      proyectoModal.markClean();
+      window.location.reload();
+    }
   });
 
-  // 4. CRUD Servicios
+  // 3. CRUD Servicios (con Modal)
   const servicioForm = document.getElementById('servicioForm') as HTMLFormElement | null;
   const deleteServicioBtn = document.getElementById('deleteServicioBtn') as HTMLButtonElement | null;
+  const servicioModal = setupModalController('servicioModal', servicioForm);
 
-  document.querySelectorAll<HTMLButtonElement>('#serviciosList [data-servicio]').forEach((row) => {
-    row.addEventListener('click', () => {
-      if (!servicioForm || !row.dataset.servicio) return;
-      const s = JSON.parse(row.dataset.servicio);
+  document.querySelectorAll<HTMLButtonElement>('[data-edit-servicio]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!servicioForm || !btn.dataset.editServicio) return;
+      const s = JSON.parse(btn.dataset.editServicio);
       (servicioForm.elements.namedItem('slug') as HTMLInputElement).value = s.slug || '';
       (servicioForm.elements.namedItem('number') as HTMLInputElement).value = s.number || '';
       (servicioForm.elements.namedItem('order') as HTMLInputElement).value = String(s.order ?? 1);
@@ -254,6 +341,7 @@ export function initAdminCms(activeTabClass: string): void {
       (servicioForm.elements.namedItem('active') as HTMLInputElement).checked = s.active !== false;
       updatePreview('servicioPreviewBox', 'servicioPreviewImg', s.image);
       if (deleteServicioBtn) deleteServicioBtn.hidden = false;
+      servicioModal.open(`Editar: ${s.title}`);
     });
   });
 
@@ -261,6 +349,7 @@ export function initAdminCms(activeTabClass: string): void {
     servicioForm?.reset();
     updatePreview('servicioPreviewBox', 'servicioPreviewImg', '');
     if (deleteServicioBtn) deleteServicioBtn.hidden = true;
+    servicioModal.open('Nuevo Servicio');
   });
 
   servicioForm?.addEventListener('submit', async (e) => {
@@ -290,7 +379,9 @@ export function initAdminCms(activeTabClass: string): void {
     });
     const json = (await res.json()) as { error?: string };
     if (res.ok) {
-      showAdminToast('Servicio guardado. Presiona "PUBLICAR CAMBIOS" para actualizar el sitio.');
+      servicioModal.close();
+      showAdminToast('Servicio guardado. Recargando lista...');
+      setTimeout(() => window.location.reload(), 650);
     } else {
       showAdminToast(json.error || 'Error al guardar servicio', true);
     }
@@ -299,12 +390,20 @@ export function initAdminCms(activeTabClass: string): void {
   deleteServicioBtn?.addEventListener('click', async () => {
     if (!servicioForm) return;
     const slug = (servicioForm.elements.namedItem('slug') as HTMLInputElement).value.trim();
-    if (!slug || !confirm(`¿Eliminar el servicio "${slug}"?`)) return;
+    if (!slug) return;
+    const confirmed = await askAdminConfirm(
+      `Se eliminará permanentemente el servicio "${slug}" de Supabase.`,
+      '¿Eliminar servicio?'
+    );
+    if (!confirmed) return;
     const res = await fetch('/api/admin/servicios', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ slug }),
     });
-    if (res.ok) window.location.reload();
+    if (res.ok) {
+      servicioModal.markClean();
+      window.location.reload();
+    }
   });
 }

@@ -1,0 +1,76 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminModal from '../../components/admin/AdminModal.astro';
+import ServicioForm from '../../components/admin/ServicioForm.astro';
+import { createSupabaseServerClient } from '../../lib/supabase';
+import { getServicios } from '../../lib/data/servicios';
+import styles from './admin.module.css';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const servicios = await getServicios({ includeInactive: true, supabaseClient: supabase });
+---
+
+<AdminLayout title="Servicios — Panel CMS Estudio Centella" userEmail={user?.email}>
+  <div class={styles.cmsWrap}>
+    <section class={styles.cmsTop}>
+      <div>
+        <span class={styles.cmsTag}>[GESTIÓN DE SERVICIOS]</span>
+        <h1 class={styles.cmsHeading}>Servicios del Estudio ({servicios.length})</h1>
+      </div>
+      <button type="button" id="newServicioBtn" class={styles.saveBtn}>
+        + NUEVO SERVICIO
+      </button>
+    </section>
+
+    <section class={styles.tableCard}>
+      <div class={styles.tableHeadServicios}>
+        <span>ORDEN</span>
+        <span>SERVICIO &amp; TAGLINE</span>
+        <span>ESTADO</span>
+        <span class={styles.colRight}>ACCIONES</span>
+      </div>
+
+      <div class={styles.tableBody} id="serviciosList">
+        {servicios.map((s) => (
+          <div class={styles.tableRowServicios}>
+            <div class={styles.cellMeta}>
+              <span>#{s.order}</span>
+            </div>
+            <div class={styles.itemInfo}>
+              <strong>{s.title}</strong>
+              <span>{s.tagline}</span>
+            </div>
+            <div>
+              <span class={s.active ? styles.pillActive : styles.pillHidden}>
+                {s.active ? 'ACTIVO' : 'OCULTO'}
+              </span>
+            </div>
+            <div class={styles.colRight}>
+              <button
+                type="button"
+                class={styles.miniBtn}
+                data-edit-servicio={JSON.stringify(s)}
+              >
+                EDITAR &rarr;
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <AdminModal id="servicioModal" titleId="servicioModalTitle" defaultTitle="Nuevo Servicio">
+    <ServicioForm />
+  </AdminModal>
+
+  <div id="adminToast" class={styles.toast} role="status" aria-live="polite" hidden></div>
+
+  <script>
+    import { initAdminCms } from '../../lib/client/adminCms';
+    initAdminCms();
+  </script>
+</AdminLayout>

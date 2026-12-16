@@ -1,0 +1,84 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminModal from '../../components/admin/AdminModal.astro';
+import ProyectoForm from '../../components/admin/ProyectoForm.astro';
+import { createSupabaseServerClient } from '../../lib/supabase';
+import { formatDisplayYear, getProyectos } from '../../lib/data/proyectos';
+import { getServicios } from '../../lib/data/servicios';
+import styles from './admin.module.css';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const proyectos = await getProyectos({ includeInactive: true, supabaseClient: supabase });
+const servicios = await getServicios({ includeInactive: true, supabaseClient: supabase });
+const serviceOptions = servicios.map((s) => ({ slug: s.slug, label: s.title }));
+---
+
+<AdminLayout title="Proyectos — Panel CMS Estudio Centella" userEmail={user?.email}>
+  <div class={styles.cmsWrap}>
+    <section class={styles.cmsTop}>
+      <div>
+        <span class={styles.cmsTag}>[GESTIÓN DE CATÁLOGO]</span>
+        <h1 class={styles.cmsHeading}>Producciones y Proyectos ({proyectos.length})</h1>
+      </div>
+      <button type="button" id="newProyectoBtn" class={styles.saveBtn}>
+        + NUEVA PRODUCCIÓN
+      </button>
+    </section>
+
+    <section class={styles.tableCard}>
+      <div class={styles.tableHeadProyectos}>
+        <span>AÑO / HOME</span>
+        <span>PRODUCCIÓN &amp; ARTISTA</span>
+        <span>FORMATO</span>
+        <span>ESTADO</span>
+        <span class={styles.colRight}>ACCIONES</span>
+      </div>
+
+      <div class={styles.tableBody} id="proyectosList">
+        {proyectos.map((p) => (
+          <div class={styles.tableRowProyectos}>
+            <div class={styles.cellMeta}>
+              <span>{formatDisplayYear(p.releaseDate)}</span>
+              {p.featured && <span class={styles.pillFeatured}>HOME #{p.order ?? 1}</span>}
+            </div>
+            <div class={styles.itemInfo}>
+              <strong>{p.title}</strong>
+              <span>{p.artist}</span>
+            </div>
+            <div>
+              <span class={styles.pillNeutral}>{p.category}</span>
+            </div>
+            <div>
+              <span class={p.active ? styles.pillActive : styles.pillHidden}>
+                {p.active ? 'ACTIVO' : 'OCULTO'}
+              </span>
+            </div>
+            <div class={styles.colRight}>
+              <button
+                type="button"
+                class={styles.miniBtn}
+                data-edit-proyecto={JSON.stringify(p)}
+              >
+                EDITAR &rarr;
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <AdminModal id="proyectoModal" titleId="proyectoModalTitle" defaultTitle="Nueva Producción">
+    <ProyectoForm serviceOptions={serviceOptions} />
+  </AdminModal>
+
+  <div id="adminToast" class={styles.toast} role="status" aria-live="polite" hidden></div>
+
+  <script>
+    import { initAdminCms } from '../../lib/client/adminCms';
+    initAdminCms();
+  </script>
+</AdminLayout>
