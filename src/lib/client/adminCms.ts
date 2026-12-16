@@ -93,21 +93,63 @@ export function initAdminCms(activeTabClass: string): void {
   // 3. CRUD Proyectos
   const proyectoForm = document.getElementById('proyectoForm') as HTMLFormElement | null;
   const deleteProyectoBtn = document.getElementById('deleteProyectoBtn') as HTMLButtonElement | null;
+  const featuredCheck = document.getElementById('proyectoFeaturedCheck') as HTMLInputElement | null;
+  const orderField = document.getElementById('proyectoOrderField');
+  const STREAMING_PLATFORMS = ['Spotify', 'Apple Music', 'YouTube', 'Bandcamp'] as const;
+
+  function syncOrderVisibility(): void {
+    if (!orderField || !featuredCheck) return;
+    orderField.hidden = !featuredCheck.checked;
+  }
+
+  featuredCheck?.addEventListener('change', syncOrderVisibility);
+  syncOrderVisibility();
+
+  function toDateInputValue(raw?: string): string {
+    const trimmed = (raw ?? '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+    const match = trimmed.match(/^\d{4}/);
+    return match ? `${match[0]}-01-01` : '';
+  }
 
   document.querySelectorAll<HTMLButtonElement>('#proyectosList [data-proyecto]').forEach((row) => {
     row.addEventListener('click', () => {
       if (!proyectoForm || !row.dataset.proyecto) return;
       const p = JSON.parse(row.dataset.proyecto);
       (proyectoForm.elements.namedItem('slug') as HTMLInputElement).value = p.slug || '';
-      (proyectoForm.elements.namedItem('order') as HTMLInputElement).value = String(p.order ?? 1);
+      (proyectoForm.elements.namedItem('category') as HTMLSelectElement).value = p.category || 'Álbum';
       (proyectoForm.elements.namedItem('projectTitle') as HTMLInputElement).value = p.title || '';
       (proyectoForm.elements.namedItem('artist') as HTMLInputElement).value = p.artist || '';
-      (proyectoForm.elements.namedItem('year') as HTMLInputElement).value = p.year || '';
-      (proyectoForm.elements.namedItem('category') as HTMLInputElement).value = p.category || '';
+      (proyectoForm.elements.namedItem('year') as HTMLInputElement).value = toDateInputValue(p.year);
+      (proyectoForm.elements.namedItem('order') as HTMLInputElement).value = p.order ? String(p.order) : '';
       (proyectoForm.elements.namedItem('coverImage') as HTMLInputElement).value = p.coverImage || '';
       (proyectoForm.elements.namedItem('description') as HTMLTextAreaElement).value = p.description || '';
       (proyectoForm.elements.namedItem('featured') as HTMLInputElement).checked = Boolean(p.featured);
       (proyectoForm.elements.namedItem('active') as HTMLInputElement).checked = p.active !== false;
+
+      // Poblar badges seleccionables
+      const selectedSlugs = new Set<string>(
+        Array.isArray(p.serviceBadges) ? p.serviceBadges.map((b: { slug: string }) => b.slug) : []
+      );
+      proyectoForm
+        .querySelectorAll<HTMLInputElement>('input[name="serviceBadge"]')
+        .forEach((cb) => {
+          cb.checked = selectedSlugs.has(cb.value);
+        });
+
+      // Poblar links de streaming por plataforma
+      const linksMap = new Map<string, string>();
+      if (Array.isArray(p.streamingLinks)) {
+        p.streamingLinks.forEach((l: { platform: string; url: string }) => {
+          linksMap.set(l.platform.toLowerCase(), l.url);
+        });
+      }
+      STREAMING_PLATFORMS.forEach((platform) => {
+        const input = proyectoForm.elements.namedItem(`stream_${platform}`) as HTMLInputElement | null;
+        if (input) input.value = linksMap.get(platform.toLowerCase()) ?? '';
+      });
+
+      syncOrderVisibility();
       updatePreview('proyectoPreviewBox', 'proyectoPreviewImg', p.coverImage);
       if (deleteProyectoBtn) deleteProyectoBtn.hidden = false;
     });
@@ -115,6 +157,7 @@ export function initAdminCms(activeTabClass: string): void {
 
   document.getElementById('newProyectoBtn')?.addEventListener('click', () => {
     proyectoForm?.reset();
+    syncOrderVisibility();
     updatePreview('proyectoPreviewBox', 'proyectoPreviewImg', '');
     if (deleteProyectoBtn) deleteProyectoBtn.hidden = true;
   });
@@ -122,16 +165,46 @@ export function initAdminCms(activeTabClass: string): void {
   proyectoForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(proyectoForm);
+
+    const serviceBadges: Array<{ slug: string; label: string }> = [];
+    proyectoForm
+      .querySelectorAll<HTMLInputElement>('input[name="serviceBadge"]:checked')
+      .forEach((cb) => {
+        serviceBadges.push({ slug: cb.value, label: cb.dataset.label || cb.value });
+      });
+
+    if (serviceBadges.length === 0) {
+      showAdminToast('Selecciona al menos 1 servicio realizado.', true);
+      return;
+    }
+
+    const streamingLinks: Array<{ platform: string; url: string }> = [];
+    STREAMING_PLATFORMS.forEach((platform) => {
+      const url = String(fd.get(`stream_${platform}`) ?? '').trim();
+      if (url) streamingLinks.push({ platform, url });
+    });
+
+    if (streamingLinks.length === 0) {
+      showAdminToast('Agrega al menos 1 enlace de streaming (Spotify, Apple Music, YouTube o Bandcamp).', true);
+      return;
+    }
+
+    const isFeatured = fd.get('featured') === 'on';
+    const rawOrder = String(fd.get('order') ?? '').trim();
+    const parsedOrder = rawOrder ? Number(rawOrder) : undefined;
+
     const payload = {
       slug: String(fd.get('slug') ?? '').trim(),
-      order: Number(fd.get('order')) || 1,
+      category: String(fd.get('category') ?? 'Álbum'),
       title: String(fd.get('projectTitle') ?? '').trim(),
       artist: String(fd.get('artist') ?? '').trim(),
       year: String(fd.get('year') ?? '').trim(),
-      category: String(fd.get('category') ?? '').trim(),
       coverImage: String(fd.get('coverImage') ?? '').trim(),
       description: String(fd.get('description') ?? '').trim(),
-      featured: fd.get('featured') === 'on',
+      serviceBadges,
+      streamingLinks,
+      featured: isFeatured,
+      order: isFeatured ? (parsedOrder || 1) : undefined,
       active: fd.get('active') === 'on',
     };
 

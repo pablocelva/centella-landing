@@ -1,5 +1,8 @@
 import { z } from 'astro/zod';
 
+export const PROYECTO_CATEGORIES = ['Álbum', 'EP', 'Single'] as const;
+export type ProyectoCategory = (typeof PROYECTO_CATEGORIES)[number];
+
 export const serviceBadgeSchema = z.object({
   slug: z.string().min(1),
   label: z.string().min(1),
@@ -10,26 +13,19 @@ export const streamingLinkSchema = z.object({
   url: z.string().min(1),
 });
 
-export const specItemSchema = z.object({
-  label: z.string().min(1),
-  value: z.string().min(1),
-});
-
 export const proyectoSchema = z.object({
   slug: z.string().min(1),
   title: z.string().min(1),
   artist: z.string().min(1),
-  year: z.string().min(1),
-  category: z.string().min(1),
+  year: z.string().min(4),
+  category: z.enum(PROYECTO_CATEGORIES),
   coverImage: z.string().min(1),
-  description: z.string().min(1),
-  body: z.string().default(''),
-  serviceBadges: z.array(serviceBadgeSchema).default([]),
-  streamingLinks: z.array(streamingLinkSchema).default([]),
-  specs: z.array(specItemSchema).default([]),
-  featured: z.boolean().default(true),
+  description: z.string().default(''),
+  serviceBadges: z.array(serviceBadgeSchema).min(1, 'Selecciona al menos un servicio'),
+  streamingLinks: z.array(streamingLinkSchema).min(1, 'Agrega al menos un enlace de streaming'),
+  featured: z.boolean().default(false),
   active: z.boolean().default(true),
-  order: z.number().int().default(1),
+  order: z.number().int().optional(),
 });
 
 export type ProyectoItem = z.infer<typeof proyectoSchema>;

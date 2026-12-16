@@ -2,20 +2,14 @@
 import Layout from '../../layouts/Layout.astro';
 import ProjectGridCard from '../../components/ProjectGridCard.astro';
 import ProjectFilter from '../../components/ProjectFilter.astro';
-import { getProyectos } from '../../lib/data/proyectos';
+import { formatDisplayYear, getProyectos } from '../../lib/data/proyectos';
 import styles from './proyectos.module.css';
 
-const allProjects = await getProyectos();
-const sortedProjects = allProjects.sort((a, b) => {
-  const yearA = parseInt(a.year, 10) || 0;
-  const yearB = parseInt(b.year, 10) || 0;
-  if (yearB !== yearA) {
-    return yearB - yearA; // Most recent year first
-  }
-  return a.order - b.order;
-});
+const sortedProjects = await getProyectos();
 
-const years = sortedProjects.map(p => parseInt(p.year, 10)).filter(y => !isNaN(y));
+const years = sortedProjects
+  .map((p) => parseInt(formatDisplayYear(p.year), 10))
+  .filter((y) => !isNaN(y));
 const minYear = years.length > 0 ? Math.min(...years) : 2020;
 const maxYear = years.length > 0 ? Math.max(...years) : new Date().getFullYear();
 const yearRange = minYear === maxYear ? `${minYear}` : `${minYear} \u2013 ${maxYear}`;
@@ -55,7 +49,7 @@ const yearRange = minYear === maxYear ? `${minYear}` : `${minYear} \u2013 ${maxY
             id={proyecto.slug}
             title={proyecto.title}
             artist={proyecto.artist}
-            year={proyecto.year}
+            year={formatDisplayYear(proyecto.year)}
             category={proyecto.category}
             coverImage={proyecto.coverImage}
             serviceBadges={proyecto.serviceBadges}

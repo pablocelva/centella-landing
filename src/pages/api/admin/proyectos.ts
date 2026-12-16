@@ -63,13 +63,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         category: p.category,
         cover_image: p.coverImage,
         description: p.description,
-        body: p.body,
         service_badges: p.serviceBadges,
         streaming_links: p.streamingLinks,
-        specs: p.specs,
         featured: p.featured,
         active: p.active,
-        order: p.order,
+        order: p.featured ? (p.order ?? 1) : null,
       },
       { onConflict: 'slug' }
     )

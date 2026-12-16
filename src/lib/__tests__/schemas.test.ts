@@ -1,36 +1,38 @@
 import { describe, it, expect } from 'vitest';
 import { proyectoSchema, servicioSchema } from '../schemas';
 
-describe('CMS Zod Schemas', () => {
-  it('valida un proyecto completo correctamente y aplica defaults', () => {
+describe('CMS Zod Schemas (V2)', () => {
+  it('valida un proyecto V2 completo correctamente y aplica defaults', () => {
     const result = proyectoSchema.safeParse({
       slug: 'artista-single',
       title: 'Mi Single',
       artist: 'Artista Demo',
-      year: '2026',
-      category: 'Producción & Mezcla',
+      year: '2026-05-14',
+      category: 'Single',
       coverImage: 'https://res.cloudinary.com/demo/image/upload/v1/centella/covers/demo.jpg',
-      description: 'Producción musical grabada en Santiago.',
+      serviceBadges: [{ slug: 'mezcla', label: 'Mezcla' }],
+      streamingLinks: [{ platform: 'Spotify', url: 'https://open.spotify.com/track/123' }],
     });
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.featured).toBe(true);
+      expect(result.data.description).toBe('');
+      expect(result.data.featured).toBe(false);
       expect(result.data.active).toBe(true);
-      expect(result.data.order).toBe(1);
-      expect(result.data.serviceBadges).toEqual([]);
+      expect(result.data.order).toBeUndefined();
     }
   });
 
-  it('rechaza un proyecto sin slug o sin título', () => {
+  it('rechaza un proyecto sin serviceBadges, sin streamingLinks o con formato inválido', () => {
     const result = proyectoSchema.safeParse({
-      slug: '',
-      title: '',
+      slug: 'test',
+      title: 'Test',
       artist: 'Artista',
-      year: '2026',
-      category: 'Mezcla',
+      year: '2026-01-01',
+      category: 'OtroFormato',
       coverImage: '/covers/test.jpg',
-      description: 'Desc',
+      serviceBadges: [],
+      streamingLinks: [],
     });
 
     expect(result.success).toBe(false);

@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { getProyectos } from '../lib/data/proyectos';
+import { formatDisplayYear, getProyectos } from '../lib/data/proyectos';
 import type { ProyectoItem } from '../lib/schemas';
 import { resolveImageSource } from '../utils/images';
 import styles from './ProjectsCarousel.module.css';
@@ -31,9 +31,18 @@ const eligibleProjects = currentProjectId
   ? sortedProjects.filter((p) => p.slug !== currentProjectId)
   : sortedProjects;
 
+const isHomeCarousel = !serviceSlug && relatedServiceSlugs.length === 0 && !currentProjectId;
+
 let filteredProjects: ProyectoItem[] = eligibleProjects;
 
-if (relatedServiceSlugs.length > 0) {
+if (isHomeCarousel) {
+  const featuredOnly = eligibleProjects.filter((p) => p.featured);
+  filteredProjects = (featuredOnly.length > 0 ? featuredOnly : eligibleProjects).sort((a, b) => {
+    const orderA = a.order ?? Number.MAX_SAFE_INTEGER;
+    const orderB = b.order ?? Number.MAX_SAFE_INTEGER;
+    return orderA - orderB;
+  });
+} else if (relatedServiceSlugs.length > 0) {
   const matching = eligibleProjects.filter((project) =>
     project.serviceBadges.some((b) => relatedServiceSlugs.includes(b.slug))
   );
@@ -181,7 +190,7 @@ const carouselSets = [
                       )}
                       <div class={styles.hoverOverlay}>
                         <span class={styles.overlayMeta}>
-                          {project.category} &bull; {project.year}
+                          {project.category} &bull; {formatDisplayYear(project.year)}
                         </span>
                         <span class={styles.overlayAction}>VER PROYECTO &rarr;</span>
                       </div>
@@ -237,7 +246,7 @@ const carouselSets = [
                 )}
                 <div class={styles.hoverOverlay}>
                   <span class={styles.overlayMeta}>
-                    {project.category} &bull; {project.year}
+                    {project.category} &bull; {formatDisplayYear(project.year)}
                   </span>
                   <span class={styles.overlayAction}>VER PROYECTO &rarr;</span>
                 </div>

@@ -1,5 +1,23 @@
 ---
+import { PROYECTO_CATEGORIES } from '../../lib/schemas';
 import styles from '../../pages/admin/admin.module.css';
+
+interface ServiceOption {
+  slug: string;
+  label: string;
+}
+
+interface Props {
+  serviceOptions?: ServiceOption[];
+}
+
+const {
+  serviceOptions = [
+    { slug: 'produccion-musical', label: 'Producción Musical' },
+    { slug: 'mezcla', label: 'Mezcla' },
+    { slug: 'consultoria-sonido', label: 'Consultoría' },
+  ],
+} = Astro.props;
 ---
 
 <form id="proyectoForm" class={styles.editorPanel}>
@@ -16,8 +34,12 @@ import styles from '../../pages/admin/admin.module.css';
       <input name="slug" required placeholder="artista-nombre-tema" />
     </label>
     <label class={styles.field}>
-      <span>ORDEN</span>
-      <input name="order" type="number" value="1" required />
+      <span>FORMATO</span>
+      <select name="category" required>
+        {PROYECTO_CATEGORIES.map((cat) => (
+          <option value={cat}>{cat}</option>
+        ))}
+      </select>
     </label>
   </div>
 
@@ -34,13 +56,47 @@ import styles from '../../pages/admin/admin.module.css';
 
   <div class={styles.formRow}>
     <label class={styles.field}>
-      <span>AÑO</span>
-      <input name="year" required placeholder="2026" />
+      <span>FECHA DE LANZAMIENTO</span>
+      <input name="year" type="date" required />
     </label>
-    <label class={styles.field}>
-      <span>CATEGORÍA</span>
-      <input name="category" required placeholder="Producción & Mezcla" />
+    <label class={styles.field} id="proyectoOrderField" hidden>
+      <span>ORDEN EN CARRUSEL HOME</span>
+      <input name="order" type="number" min="1" placeholder="1" />
     </label>
+  </div>
+
+  <div class={styles.field}>
+    <span>SERVICIOS REALIZADOS (SELECCIONA AL MENOS 1)</span>
+    <div class={styles.badgeSelector} id="proyectoBadgesGroup">
+      {serviceOptions.map((opt) => (
+        <label class={styles.badgeChip}>
+          <input type="checkbox" name="serviceBadge" value={opt.slug} data-label={opt.label} />
+          <span>{opt.label}</span>
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <div class={styles.field}>
+    <span>ENLACES DE STREAMING (AL MENOS 1 OBLIGATORIO)</span>
+    <div class={styles.streamingGrid}>
+      <label class={styles.field}>
+        <span>SPOTIFY</span>
+        <input name="stream_Spotify" type="url" placeholder="https://open.spotify.com/..." />
+      </label>
+      <label class={styles.field}>
+        <span>APPLE MUSIC</span>
+        <input name="stream_Apple Music" type="url" placeholder="https://music.apple.com/..." />
+      </label>
+      <label class={styles.field}>
+        <span>YOUTUBE</span>
+        <input name="stream_YouTube" type="url" placeholder="https://youtube.com/..." />
+      </label>
+      <label class={styles.field}>
+        <span>BANDCAMP</span>
+        <input name="stream_Bandcamp" type="url" placeholder="https://artista.bandcamp.com/..." />
+      </label>
+    </div>
   </div>
 
   <label class={styles.field}>
@@ -59,12 +115,12 @@ import styles from '../../pages/admin/admin.module.css';
   </label>
 
   <label class={styles.field}>
-    <span>DESCRIPCIÓN</span>
-    <textarea name="description" rows="3" required></textarea>
+    <span>RESEÑA (OPCIONAL)</span>
+    <textarea name="description" rows="4" placeholder="Historia, enfoque sonoro o notas de la producción..."></textarea>
   </label>
 
   <div class={styles.formChecks}>
-    <label><input type="checkbox" name="featured" checked /> Destacado</label>
+    <label><input type="checkbox" name="featured" id="proyectoFeaturedCheck" /> Destacado en carrusel Home</label>
     <label><input type="checkbox" name="active" checked /> Activo (visible)</label>
   </div>
 

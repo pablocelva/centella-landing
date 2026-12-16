@@ -3,7 +3,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 import ProyectoForm from '../../components/admin/ProyectoForm.astro';
 import ServicioForm from '../../components/admin/ServicioForm.astro';
 import { createSupabaseServerClient } from '../../lib/supabase';
-import { getProyectos } from '../../lib/data/proyectos';
+import { formatDisplayYear, getProyectos } from '../../lib/data/proyectos';
 import { getServicios } from '../../lib/data/servicios';
 import styles from './admin.module.css';
 
@@ -13,6 +13,7 @@ const user = Astro.locals.user;
 const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
 const proyectos = await getProyectos({ includeInactive: true, supabaseClient: supabase });
 const servicios = await getServicios({ includeInactive: true, supabaseClient: supabase });
+const serviceOptions = servicios.map((s) => ({ slug: s.slug, label: s.title }));
 ---
 
 <AdminLayout title="Panel CMS — Estudio Centella" userEmail={user?.email}>
@@ -55,10 +56,10 @@ const servicios = await getServicios({ includeInactive: true, supabaseClient: su
           <div class={styles.itemsList} id="proyectosList">
             {proyectos.map((p) => (
               <button type="button" class={styles.itemRow} data-proyecto={JSON.stringify(p)}>
-                <span class={styles.itemOrder}>#{p.order}</span>
+                <span class={styles.itemOrder}>{p.featured ? `★${p.order ?? 1}` : formatDisplayYear(p.year)}</span>
                 <div class={styles.itemInfo}>
                   <strong>{p.title} {!p.active && <em class={styles.itemHidden}>[OCULTO]</em>}</strong>
-                  <span>{p.artist} &middot; {p.year}</span>
+                  <span>{p.artist} &middot; {p.category} &middot; {formatDisplayYear(p.year)}</span>
                 </div>
                 <span class={styles.itemEdit}>EDITAR &rarr;</span>
               </button>
@@ -66,7 +67,7 @@ const servicios = await getServicios({ includeInactive: true, supabaseClient: su
           </div>
         </div>
 
-        <ProyectoForm />
+        <ProyectoForm serviceOptions={serviceOptions} />
       </div>
     </section>
 

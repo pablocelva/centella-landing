@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createPublicSupabaseClient } from '../supabase';
-import { proyectoSchema, type ProyectoItem } from '../schemas';
+import { proyectoSchema, type ProyectoCategory, type ProyectoItem } from '../schemas';
 
 interface SupabaseProyectoRow {
   slug: string;
@@ -10,14 +10,43 @@ interface SupabaseProyectoRow {
   year: string;
   category: string;
   cover_image: string;
-  description: string;
-  body: string | null;
+  description: string | null;
   service_badges: unknown;
   streaming_links: unknown;
-  specs: unknown;
   featured: boolean | null;
   active: boolean | null;
   order: number | null;
+}
+
+function normalizeCategory(raw: string): ProyectoCategory {
+  const lower = raw.toLowerCase();
+  if (lower.includes('ep')) return 'EP';
+  if (lower.includes('single') || lower.includes('sencillo')) return 'Single';
+  return 'Álbum';
+}
+
+/**
+ * Convierte "2026-05-14" o "2025" en una clave ordenable YYYY-MM-DD.
+ */
+export function getSortableDate(yearOrDate: string): string {
+  const trimmed = yearOrDate.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const match = trimmed.match(/^\d{4}/);
+  return match ? `${match[0]}-01-01` : '0000-01-01';
+}
+
+/**
+ * Extrae el año (4 dígitos) para mostrar en tarjetas y filtros.
+ */
+export function formatDisplayYear(yearOrDate: string): string {
+  const match = yearOrDate.trim().match(/^\d{4}/);
+  return match ? match[0] : yearOrDate;
+}
+
+function sortByDateDesc(a: ProyectoItem, b: ProyectoItem): number {
+  const dateDiff = getSortableDate(b.year).localeCompare(getSortableDate(a.year));
+  if (dateDiff !== 0) return dateDiff;
+  return a.title.localeCompare(b.title);
 }
 
 function mapSupabaseRow(row: SupabaseProyectoRow): ProyectoItem | null {
@@ -26,16 +55,14 @@ function mapSupabaseRow(row: SupabaseProyectoRow): ProyectoItem | null {
     title: row.title,
     artist: row.artist,
     year: row.year,
-    category: row.category,
+    category: normalizeCategory(row.category),
     coverImage: row.cover_image,
-    description: row.description,
-    body: row.body ?? '',
+    description: row.description ?? '',
     serviceBadges: row.service_badges ?? [],
     streamingLinks: row.streaming_links ?? [],
-    specs: row.specs ?? [],
-    featured: row.featured ?? true,
+    featured: row.featured ?? false,
     active: row.active ?? true,
-    order: row.order ?? 1,
+    order: row.order ?? undefined,
   });
 
   if (!parsed.success) {
@@ -49,25 +76,27 @@ function mapSupabaseRow(row: SupabaseProyectoRow): ProyectoItem | null {
 async function getLocalProyectos(): Promise<ProyectoItem[]> {
   const entries = await getCollection('proyectos');
   return entries
-    .map((entry) =>
-      proyectoSchema.parse({
+    .map((entry) => {
+      const mergedDescription = [entry.data.description, entry.body?.trim()]
+        .filter(Boolean)
+        .join('\n\n');
+
+      return proyectoSchema.parse({
         slug: entry.id,
         title: entry.data.title,
         artist: entry.data.artist,
         year: entry.data.year,
-        category: entry.data.category,
+        category: normalizeCategory(entry.data.category),
         coverImage: entry.data.coverImage,
-        description: entry.data.description,
-        body: entry.body ?? '',
+        description: mergedDescription,
         serviceBadges: entry.data.serviceBadges,
         streamingLinks: entry.data.streamingLinks,
-        specs: entry.data.specs,
         featured: entry.data.featured,
         active: true,
         order: entry.data.order,
-      })
-    )
-    .sort((a, b) => a.order - b.order);
+      });
+    })
+    .sort(sortByDateDesc);
 }
 
 export interface GetProyectosOptions {
@@ -77,7 +106,7 @@ export interface GetProyectosOptions {
 
 /**
  * Obtiene proyectos combinando Supabase (prioridad) con Content Collections locales (fallback).
- * En /admin se pasa includeInactive: true y el cliente autenticado para ver también borradores.
+ * Ordenados por fecha de lanzamiento (más reciente primero).
  */
 export async function getProyectos(options: GetProyectosOptions = {}): Promise<ProyectoItem[]> {
   const { includeInactive = false, supabaseClient } = options;
@@ -86,10 +115,7 @@ export async function getProyectos(options: GetProyectosOptions = {}): Promise<P
 
   if (supabase) {
     try {
-      const { data, error } = await supabase
-        .from('proyectos')
-        .select('*')
-        .order('order', { ascending: true });
+      const { data, error } = await supabase.from('proyectos').select('*');
 
       if (!error && data && data.length > 0) {
         const bySlug = new Map<string, ProyectoItem>();
@@ -107,7 +133,7 @@ export async function getProyectos(options: GetProyectosOptions = {}): Promise<P
           }
         }
 
-        return Array.from(bySlug.values()).sort((a, b) => a.order - b.order);
+        return Array.from(bySlug.values()).sort(sortByDateDesc);
       }
     } catch (err) {
       console.warn('[proyectos] Error consultando Supabase, usando fallback local:', err);
