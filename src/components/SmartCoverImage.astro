@@ -60,6 +60,7 @@ const cloudinarySrcSet = resolved?.type === 'remote' ? buildCloudinarySrcSet(src
 const cloudinaryLqip = resolved?.type === 'remote' ? buildCloudinaryLqip(src) : undefined;
 
 const imgStyle = [
+  'color: transparent;',
   customStyle,
   cloudinaryLqip ? `background-image: url('${cloudinaryLqip}'); background-size: cover; background-position: center;` : undefined,
 ]

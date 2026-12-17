@@ -24,7 +24,7 @@
 .imageCol {
   width: 100%;
   border: 1px solid var(--border-subtle);
-  background-color: var(--bg-dark);
+  background-color: var(--bg-card-hover);
   overflow: hidden;
   display: flex;
 }
