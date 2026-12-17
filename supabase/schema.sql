@@ -163,6 +163,42 @@ CREATE POLICY "servicios_admin_delete"
   USING (public.is_admin());
 
 -- ============================================================================
+-- 4. Tabla: site_sections (Secciones editables: home_hero, contact_banner, about_page)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.site_sections (
+  key TEXT PRIMARY KEY,
+  content JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+DROP TRIGGER IF EXISTS trg_site_sections_updated_at ON public.site_sections;
+CREATE TRIGGER trg_site_sections_updated_at
+  BEFORE UPDATE ON public.site_sections
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_updated_at();
+
+ALTER TABLE public.site_sections ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "site_sections_public_select"
+  ON public.site_sections
+  FOR SELECT
+  TO anon, authenticated
+  USING (TRUE);
+
+CREATE POLICY "site_sections_admin_insert"
+  ON public.site_sections
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (public.is_admin());
+
+CREATE POLICY "site_sections_admin_update"
+  ON public.site_sections
+  FOR UPDATE
+  TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+-- ============================================================================
 -- 4. Paso manual tras crear el usuario admin en Authentication -> Users:
 -- INSERT INTO public.admin_users (user_id, email)
 -- VALUES ('UUID-DEL-USUARIO-AQUI', 'correo@cliente.com');

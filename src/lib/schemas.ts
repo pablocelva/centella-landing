@@ -64,3 +64,43 @@ export const servicioSchema = z.object({
 });
 
 export type ServicioItem = z.infer<typeof servicioSchema>;
+
+export const homeHeroSchema = z.object({
+  tag: z.string().min(1),
+  title: z.string().min(1),
+  image: z.string().min(1),
+  fallbackImage: z.string().default('/images-estudio/estudio-2.jpeg'),
+});
+
+export const contactBannerSchema = z.object({
+  text: z.string().min(1),
+  buttonText: z.string().min(1),
+  image: z.string().min(1),
+  fallbackImage: z.string().default('/images-estudio/estudio-5.jpeg'),
+  imagePosition: z.string().default('center 35%'),
+});
+
+export const aboutPageSchema = z.object({
+  tag: z.string().min(1),
+  title: z.string().min(1),
+  historyTag: z.string().min(1),
+  historyHeading: z.string().min(1),
+  historyText: z.string().min(1),
+  approachTag: z.string().min(1),
+  approachHeading: z.string().min(1),
+  approachText: z.string().min(1),
+  image: z.string().min(1),
+  fallbackImage: z.string().default('/images-estudio/estudio-1.jpeg'),
+});
+
+export type HomeHeroSection = z.infer<typeof homeHeroSchema>;
+export type ContactBannerSection = z.infer<typeof contactBannerSchema>;
+export type AboutPageSection = z.infer<typeof aboutPageSchema>;
+
+export type SiteSectionKey = 'home_hero' | 'contact_banner' | 'about_page';
+
+export interface SiteSectionsMap {
+  home_hero: HomeHeroSection;
+  contact_banner: ContactBannerSection;
+  about_page: AboutPageSection;
+}

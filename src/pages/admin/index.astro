@@ -9,8 +9,10 @@ export const prerender = false;
 
 const user = Astro.locals.user;
 const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
-const proyectos = await getProyectos({ includeInactive: true, supabaseClient: supabase });
-const servicios = await getServicios({ includeInactive: true, supabaseClient: supabase });
+const [proyectos, servicios] = await Promise.all([
+  getProyectos({ includeInactive: true, supabaseClient: supabase }),
+  getServicios({ includeInactive: true, supabaseClient: supabase }),
+]);
 
 const activeProyectos = proyectos.filter((p) => p.active).length;
 const featuredProyectos = proyectos.filter((p) => p.featured && p.active).length;

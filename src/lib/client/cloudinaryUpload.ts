@@ -1,4 +1,8 @@
-export type CloudinaryFolder = 'centella/covers' | 'centella/servicios' | 'centella/estudio';
+export type CloudinaryFolder =
+  | 'centella/covers'
+  | 'centella/servicios'
+  | 'centella/estudio'
+  | 'centella/secciones';
 
 interface SignResponse {
   cloudName: string;

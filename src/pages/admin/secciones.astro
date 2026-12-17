@@ -1,0 +1,181 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminModal from '../../components/admin/AdminModal.astro';
+import { createSupabaseServerClient } from '../../lib/supabase';
+import { getAllSiteSections } from '../../lib/data/siteSections';
+import styles from './admin.module.css';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const sections = await getAllSiteSections(supabase);
+---
+
+<AdminLayout title="Secciones — Panel CMS Estudio Centella" userEmail={user?.email}>
+  <div class={styles.cmsWrap}>
+    <section class={styles.cmsTop}>
+      <div>
+        <span class={styles.cmsTag}>[GESTIÓN DE COMPONENTES DEL SITIO]</span>
+        <h1 class={styles.cmsHeading}>Secciones y Banners (3)</h1>
+      </div>
+    </section>
+
+    <section class={styles.welcomeGrid} aria-label="Secciones editables">
+      <article class={styles.welcomeCard}>
+        <div class={styles.welcomeCardTop}>
+          <span class={styles.cmsTag}>[HOME]</span>
+          <button type="button" class={styles.miniBtn} data-open-section="home_hero">EDITAR &rarr;</button>
+        </div>
+        <h2 class={styles.welcomeCardTitle}>Banner Principal (Hero)</h2>
+        <p class={styles.welcomeDesc}>{sections.home_hero.title}</p>
+      </article>
+
+      <article class={styles.welcomeCard}>
+        <div class={styles.welcomeCardTop}>
+          <span class={styles.cmsTag}>[GLOBAL]</span>
+          <button type="button" class={styles.miniBtn} data-open-section="contact_banner">EDITAR &rarr;</button>
+        </div>
+        <h2 class={styles.welcomeCardTitle}>Banner de Contacto</h2>
+        <p class={styles.welcomeDesc}>{sections.contact_banner.text}</p>
+      </article>
+
+      <article class={styles.welcomeCard}>
+        <div class={styles.welcomeCardTop}>
+          <span class={styles.cmsTag}>[/ACERCA-DE]</span>
+          <button type="button" class={styles.miniBtn} data-open-section="about_page">EDITAR &rarr;</button>
+        </div>
+        <h2 class={styles.welcomeCardTitle}>Página Acerca de</h2>
+        <p class={styles.welcomeDesc}>{sections.about_page.title}</p>
+      </article>
+    </section>
+  </div>
+
+  <!-- MODAL 1: HERO HOME -->
+  <AdminModal id="modal_home_hero" titleId="title_home_hero" defaultTitle="Editar Banner Principal (Home)">
+    <form id="form_home_hero" class={styles.editorPanel}>
+      <label class={styles.field}>
+        <span>ETIQUETA SUPERIOR</span>
+        <input name="tag" required value={sections.home_hero.tag} />
+      </label>
+      <label class={styles.field}>
+        <span>TITULAR PRINCIPAL</span>
+        <textarea name="title" rows="3" required>{sections.home_hero.title}</textarea>
+      </label>
+      <label class={styles.field}>
+        <span>IMAGEN DE FONDO (CLOUDINARY O FALLBACK LOCAL)</span>
+        <div class={styles.uploadRow}>
+          <input name="image" id="img_home_hero" required value={sections.home_hero.image} />
+          <label class={styles.uploadBtn}>
+            SUBIR FOTO
+            <input type="file" id="file_home_hero" accept="image/*" hidden />
+          </label>
+        </div>
+        <small id="status_home_hero" class={styles.hint}></small>
+        <div id="pbox_home_hero" class={styles.previewBox} hidden>
+          <img id="pimg_home_hero" src="" alt="Vista previa Hero" class={styles.previewImg} />
+        </div>
+      </label>
+      <button type="submit" class={styles.saveBtn}>GUARDAR BANNER HOME</button>
+    </form>
+  </AdminModal>
+
+  <!-- MODAL 2: BANNER DE CONTACTO -->
+  <AdminModal id="modal_contact_banner" titleId="title_contact_banner" defaultTitle="Editar Banner de Contacto">
+    <form id="form_contact_banner" class={styles.editorPanel}>
+      <label class={styles.field}>
+        <span>TEXTO DEL BANNER</span>
+        <textarea name="text" rows="3" required>{sections.contact_banner.text}</textarea>
+      </label>
+      <div class={styles.formRow}>
+        <label class={styles.field}>
+          <span>TEXTO DEL BOTÓN</span>
+          <input name="buttonText" required value={sections.contact_banner.buttonText} />
+        </label>
+        <label class={styles.field}>
+          <span>POSICIÓN IMAGEN (EJ. center 35%)</span>
+          <input name="imagePosition" required value={sections.contact_banner.imagePosition} />
+        </label>
+      </div>
+      <label class={styles.field}>
+        <span>IMAGEN DE FONDO (CLOUDINARY O FALLBACK LOCAL)</span>
+        <div class={styles.uploadRow}>
+          <input name="image" id="img_contact_banner" required value={sections.contact_banner.image} />
+          <label class={styles.uploadBtn}>
+            SUBIR FOTO
+            <input type="file" id="file_contact_banner" accept="image/*" hidden />
+          </label>
+        </div>
+        <small id="status_contact_banner" class={styles.hint}></small>
+        <div id="pbox_contact_banner" class={styles.previewBox} hidden>
+          <img id="pimg_contact_banner" src="" alt="Vista previa Banner Contacto" class={styles.previewImg} />
+        </div>
+      </label>
+      <button type="submit" class={styles.saveBtn}>GUARDAR BANNER CONTACTO</button>
+    </form>
+  </AdminModal>
+
+  <!-- MODAL 3: ACERCA DE -->
+  <AdminModal id="modal_about_page" titleId="title_about_page" defaultTitle="Editar Página Acerca de">
+    <form id="form_about_page" class={styles.editorPanel}>
+      <label class={styles.field}>
+        <span>ETIQUETA SUPERIOR</span>
+        <input name="tag" required value={sections.about_page.tag} />
+      </label>
+      <label class={styles.field}>
+        <span>TITULAR PRINCIPAL</span>
+        <textarea name="title" rows="2" required>{sections.about_page.title}</textarea>
+      </label>
+      <div class={styles.formRow}>
+        <label class={styles.field}>
+          <span>TÍTULO BLOQUE 1</span>
+          <input name="historyTag" required value={sections.about_page.historyTag} />
+        </label>
+        <label class={styles.field}>
+          <span>SUBTÍTULO BLOQUE 1</span>
+          <input name="historyHeading" required value={sections.about_page.historyHeading} />
+        </label>
+      </div>
+      <label class={styles.field}>
+        <span>TEXTO HISTORIA</span>
+        <textarea name="historyText" rows="3" required>{sections.about_page.historyText}</textarea>
+      </label>
+      <div class={styles.formRow}>
+        <label class={styles.field}>
+          <span>TÍTULO BLOQUE 2</span>
+          <input name="approachTag" required value={sections.about_page.approachTag} />
+        </label>
+        <label class={styles.field}>
+          <span>SUBTÍTULO BLOQUE 2</span>
+          <input name="approachHeading" required value={sections.about_page.approachHeading} />
+        </label>
+      </div>
+      <label class={styles.field}>
+        <span>TEXTO ENFOQUE DE TRABAJO</span>
+        <textarea name="approachText" rows="3" required>{sections.about_page.approachText}</textarea>
+      </label>
+      <label class={styles.field}>
+        <span>IMAGEN LATERAL (CLOUDINARY O FALLBACK LOCAL)</span>
+        <div class={styles.uploadRow}>
+          <input name="image" id="img_about_page" required value={sections.about_page.image} />
+          <label class={styles.uploadBtn}>
+            SUBIR FOTO
+            <input type="file" id="file_about_page" accept="image/*" hidden />
+          </label>
+        </div>
+        <small id="status_about_page" class={styles.hint}></small>
+        <div id="pbox_about_page" class={styles.previewBox} hidden>
+          <img id="pimg_about_page" src="" alt="Vista previa Acerca de" class={styles.previewImg} />
+        </div>
+      </label>
+      <button type="submit" class={styles.saveBtn}>GUARDAR ACERCA DE</button>
+    </form>
+  </AdminModal>
+
+  <div id="adminToast" class={styles.toast} role="status" aria-live="polite" hidden></div>
+
+  <script>
+    import { initAdminSections } from '../../lib/client/adminSections';
+    initAdminSections();
+  </script>
+</AdminLayout>

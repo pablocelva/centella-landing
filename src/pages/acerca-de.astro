@@ -1,9 +1,11 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import ContactBanner from '../components/ContactBanner.astro';
-import estudio1Img from '../assets/images-estudio/estudio-1.jpeg';
+import SmartCoverImage from '../components/SmartCoverImage.astro';
+import { getSiteSection } from '../lib/data/siteSections';
 import styles from './acerca-de.module.css';
+
+const about = await getSiteSection('about_page');
 
 // const pillars = [
 //   {
@@ -54,43 +56,39 @@ import styles from './acerca-de.module.css';
     <div class={styles.splitSection}>
       <div class={styles.leftColumn}>
         <section class={styles.heroBanner} aria-labelledby="about-heading">
-          <span class={styles.tag}>ACERCA DEL ESTUDIO &amp; FILOSOFÍA SONORA</span>
-          <!-- <span class={styles.tag}>[04] ACERCA DEL ESTUDIO &amp; FILOSOFÍA SONORA</span> -->
+          <span class={styles.tag}>{about.tag}</span>
           <h1 id="about-heading" class={styles.title}>
-            Espacio de experimentación y creación musical.
-            <!-- Espacio de creación y experimentación musical enfocado en la sensibilidad artística y la atención dedicada a cada artista. -->
+            {about.title}
           </h1>
         </section>
 
         <article class={styles.cardBlock} aria-label="Filosofía del estudio">
           <div class={styles.textGroup}>
-            <span class={styles.blockTitle}>HISTORIA</span>
-            <!-- <span class={styles.blockTitle}>[01] HISTORIA</span> -->
-            <!-- <h2 class={styles.heading}>Fundado en Santiago de Chile</h2> -->
+            <span class={styles.blockTitle}>{about.historyTag}</span>
             <p class={styles.paragraph}>
-              Estudio Centella nace como un proyecto de producción musical independiente donde la tecnología y la sensibilidad artística conviven en equilibrio. La gran música se logra esculpiendo el sonido con paciencia y cuidando cada detalle de la producción.
+              {about.historyText}
             </p>
           </div>
 
           <div class={styles.divider} aria-hidden="true"></div>
 
           <div class={styles.textGroup}>
-            <span class={styles.blockTitle}>ENFOQUE DE TRABAJO</span>
-            <!-- <span class={styles.blockTitle}>[02] ENFOQUE DE TRABAJO</span> -->
-            <!-- <h2 class={styles.heading}>Traducción Transparente y Personalizada</h2> -->
+            <span class={styles.blockTitle}>{about.approachTag}</span>
             <p class={styles.paragraph}>
-              El entorno de trabajo está diseñado para ofrecer una escucha transparente y precisa. Cada producción, mezcla y masterización es tratada con dedicación directa uno a uno para que tu música traduzca fielmente en cualquier reproductor.
+              {about.approachText}
             </p>
           </div>
         </article>
       </div>
 
       <div class={styles.imageCard}>
-        <Image
-          src={estudio1Img}
+        <SmartCoverImage
+          src={about.image}
+          fallbackSrc={about.fallbackImage}
           alt="Sesión de creación y equipamiento en Estudio Centella"
           width={900}
-          format="webp"
+          height={1350}
+          sizes="(max-width: 900px) 100vw, 440px"
           quality={82}
           loading="eager"
           fetchpriority="high"

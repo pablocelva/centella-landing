@@ -3,12 +3,16 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import ProjectsCarousel from '../components/ProjectsCarousel.astro';
 import ContactBanner from '../components/ContactBanner.astro';
-import estudioHeroImg from '../assets/images-estudio/estudio-2.jpeg';
+import SmartCoverImage from '../components/SmartCoverImage.astro';
 import { getServicios } from '../lib/data/servicios';
+import { getSiteSection } from '../lib/data/siteSections';
 import { resolveServiceStudioImage } from '../utils/images';
 import styles from './index.module.css';
 
-const activeServices = await getServicios();
+const [activeServices, homeHero] = await Promise.all([
+  getServicios(),
+  getSiteSection('home_hero'),
+]);
 ---
 
 <Layout
@@ -18,11 +22,13 @@ const activeServices = await getServicios();
   <div class={styles.container}>
     <!-- Bloque 1: Banner Superior Ancho Completo -->
     <section class={styles.heroBanner} aria-labelledby="hero-heading">
-      <Image
-        src={estudioHeroImg}
+      <SmartCoverImage
+        src={homeHero.image}
+        fallbackSrc={homeHero.fallbackImage}
         alt=""
         width={1400}
-        format="webp"
+        height={600}
+        sizes="100vw"
         quality={82}
         loading="eager"
         fetchpriority="high"
@@ -31,9 +37,8 @@ const activeServices = await getServicios();
       <span class={styles.heroOverlay} aria-hidden="true"></span>
 
       <div class={styles.heroContent}>
-        <!-- <span class={styles.heroTag}>[01] ESTUDIO DE PRODUCCIÓN MUSICAL &amp; MEZCLA</span> -->
         <h1 id="hero-heading" class={styles.heroTitle}>
-          Sonido orgánico, calidez y precisión técnica para tus producciones discográficas.
+          {homeHero.title}
         </h1>
       </div>
       <div class={styles.heroMeta}>

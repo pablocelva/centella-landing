@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 export const prerender = false;
 
 const signRequestSchema = z.object({
-  folder: z.enum(['centella/covers', 'centella/servicios', 'centella/estudio']).default('centella/covers'),
+  folder: z.enum(['centella/covers', 'centella/servicios', 'centella/secciones']).default('centella/covers'),
 });
 
 /**
