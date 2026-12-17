@@ -1,9 +1,9 @@
 ---
 title: "Mezcla"
-number: "02"
 summary: "Proceso creativo que busca potenciar la identidad sonora de una canción, dando equilibrio, profundidad y carácter a sus elementos."
 tagline: "Equilibrio, profundidad, espacialidad y carácter sonoro."
-image: "/images-estudio/estudio-3.jpeg"
+image: "https://res.cloudinary.com/sons84od/image/upload/v1797526675/centella/servicios/mcpi8anakex1to6yb908.jpg"
+fallbackImage: "/images-estudio/estudio-3.jpeg"
 details:
   - "Reunión presencial: El trabajo comienza con una reunión presencial para conversar sobre los conceptos artísticos, las referencias y la dirección sonora del proyecto, buscando desarrollar una mezcla que refleje su intención e identidad."
   - "Balance y planos sonoros: Ecualización, balance dinámico y espacialidad para dar claridad, profundidad y pegada a cada elemento."
@@ -12,7 +12,7 @@ details:
 note: "*Nota: Se trabaja a partir del material grabado y editado entregado por el cliente. Cualquier edición adicional o modificación de arreglos se cotiza por separado."
 plans:
   - name: "Mezcla estándar"
-    subtitle: "Hasta 40 pistas de audio"
+    scope: "Hasta 40 pistas de audio"
     description: "Dirigida a canciones con múltiples capas instrumentales, voces, batería acústica y arreglos instrumentales detallados."
     requirements:
       # - "Hasta 40 pistas de audio."
@@ -30,7 +30,7 @@ plans:
     bulkPrice: "$135.000 (unidad)"
     highlight: true
   - name: "Mezcla Esencial"
-    subtitle: "Hasta 20 pistas de audio"
+    scope: "Hasta 20 pistas de audio"
     description: "Dirigida a canciones con arreglos minimalistas, instrumentación acotada, voces y programaciones."
     requirements:
       # - "Hasta 20 pistas de audio."

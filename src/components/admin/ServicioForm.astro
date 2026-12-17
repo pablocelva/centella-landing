@@ -16,12 +16,8 @@ import styles from '../../pages/admin/admin.module.css';
       <input name="slug" required placeholder="produccion-musical" />
     </label>
     <label class={styles.field}>
-      <span>NÚMERO</span>
-      <input name="number" required placeholder="01" />
-    </label>
-    <label class={styles.field}>
       <span>ORDEN</span>
-      <input name="order" type="number" value="1" required />
+      <input name="order" type="number" min="1" value="1" required />
     </label>
   </div>
 
@@ -56,9 +52,22 @@ import styles from '../../pages/admin/admin.module.css';
   </label>
 
   <label class={styles.field}>
-    <span>DETALLES (UNO POR LÍNEA)</span>
+    <span>ALCANCES / DETALLES (UNO POR LÍNEA)</span>
     <textarea name="detailsText" rows="4" placeholder="Pre-producción: Análisis armónico..."></textarea>
   </label>
+
+  <label class={styles.field}>
+    <span>NOTA AL PIE (OPCIONAL)</span>
+    <textarea name="note" rows="2" placeholder="*La mezcla y la masterización se cotizan por separado..."></textarea>
+  </label>
+
+  <div class={styles.field}>
+    <div class={styles.panelHeader}>
+      <span>PLANES Y TARIFAS (OPCIONAL — DEJAR VACÍO EN CONSULTORÍA)</span>
+      <button type="button" id="addPlanBtn" class={styles.miniBtn}>+ AGREGAR PLAN</button>
+    </div>
+    <div id="servicioPlansContainer" class="plans-editor-list"></div>
+  </div>
 
   <div class={styles.formChecks}>
     <label><input type="checkbox" name="active" checked /> Activo (visible)</label>
@@ -66,3 +75,89 @@ import styles from '../../pages/admin/admin.module.css';
 
   <button type="submit" class={styles.saveBtn}>GUARDAR SERVICIO</button>
 </form>
+
+<style is:global>
+  .plans-editor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .plan-editor-card {
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-canvas);
+  }
+
+  .plan-editor-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .plan-remove-btn {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 4px 8px;
+    border: 1px solid #9b2c2c;
+    color: #9b2c2c;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .plan-editor-body {
+    padding: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .plan-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .plan-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .plan-field span {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  .plan-field input,
+  .plan-field textarea {
+    padding: 8px 10px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+
+  .plan-check {
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  @media (max-width: 640px) {
+    .plan-grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

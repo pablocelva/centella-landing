@@ -1,4 +1,9 @@
 import { uploadSignedToCloudinary } from './cloudinaryUpload';
+import {
+  appendEmptyPlan,
+  collectPlansFromEditor,
+  renderPlansEditor,
+} from './adminPlansEditor';
 
 let toastTimeout: ReturnType<typeof setTimeout> | undefined;
 
@@ -319,17 +324,21 @@ export function initAdminCms(): void {
     }
   });
 
-  // 3. CRUD Servicios (con Modal)
+  // 3. CRUD Servicios (con Modal + Editor de Planes)
   const servicioForm = document.getElementById('servicioForm') as HTMLFormElement | null;
   const deleteServicioBtn = document.getElementById('deleteServicioBtn') as HTMLButtonElement | null;
+  const plansContainer = document.getElementById('servicioPlansContainer');
   const servicioModal = setupModalController('servicioModal', servicioForm);
+
+  document.getElementById('addPlanBtn')?.addEventListener('click', () => {
+    appendEmptyPlan(plansContainer);
+  });
 
   document.querySelectorAll<HTMLButtonElement>('[data-edit-servicio]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!servicioForm || !btn.dataset.editServicio) return;
       const s = JSON.parse(btn.dataset.editServicio);
       (servicioForm.elements.namedItem('slug') as HTMLInputElement).value = s.slug || '';
-      (servicioForm.elements.namedItem('number') as HTMLInputElement).value = s.number || '';
       (servicioForm.elements.namedItem('order') as HTMLInputElement).value = String(s.order ?? 1);
       (servicioForm.elements.namedItem('serviceTitle') as HTMLInputElement).value = s.title || '';
       (servicioForm.elements.namedItem('tagline') as HTMLInputElement).value = s.tagline || '';
@@ -338,7 +347,9 @@ export function initAdminCms(): void {
       (servicioForm.elements.namedItem('detailsText') as HTMLTextAreaElement).value = Array.isArray(s.details)
         ? s.details.join('\n')
         : '';
+      (servicioForm.elements.namedItem('note') as HTMLTextAreaElement).value = s.note || '';
       (servicioForm.elements.namedItem('active') as HTMLInputElement).checked = s.active !== false;
+      renderPlansEditor(plansContainer, Array.isArray(s.plans) ? s.plans : []);
       updatePreview('servicioPreviewBox', 'servicioPreviewImg', s.image);
       if (deleteServicioBtn) deleteServicioBtn.hidden = false;
       servicioModal.open(`Editar: ${s.title}`);
@@ -347,6 +358,7 @@ export function initAdminCms(): void {
 
   document.getElementById('newServicioBtn')?.addEventListener('click', () => {
     servicioForm?.reset();
+    renderPlansEditor(plansContainer, []);
     updatePreview('servicioPreviewBox', 'servicioPreviewImg', '');
     if (deleteServicioBtn) deleteServicioBtn.hidden = true;
     servicioModal.open('Nuevo Servicio');
@@ -359,16 +371,18 @@ export function initAdminCms(): void {
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean);
+    const plans = collectPlansFromEditor(plansContainer);
 
     const payload = {
       slug: String(fd.get('slug') ?? '').trim(),
-      number: String(fd.get('number') ?? '').trim(),
       order: Number(fd.get('order')) || 1,
       title: String(fd.get('serviceTitle') ?? '').trim(),
       tagline: String(fd.get('tagline') ?? '').trim(),
       image: String(fd.get('image') ?? '').trim() || undefined,
       summary: String(fd.get('summary') ?? '').trim(),
       details,
+      note: String(fd.get('note') ?? '').trim() || undefined,
+      plans: plans.length > 0 ? plans : undefined,
       active: fd.get('active') === 'on',
     };
 

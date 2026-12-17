@@ -27,8 +27,7 @@ const proyectos = defineCollection({
 
 const planSchema = z.object({
   name: z.string(),
-  sessions: z.string().optional(),
-  subtitle: z.string().optional(),
+  scope: z.string().optional(),
   description: z.string(),
   details: z.array(z.string()).or(z.string().transform(val => [val])).optional(),
   profile: z.array(z.string()).or(z.string().transform(val => [val])).optional(),
@@ -46,13 +45,13 @@ const servicios = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/servicios' }),
   schema: z.object({
     title: z.string(),
-    number: z.string(),
     summary: z.string(),
-    details: z.array(z.string()),
+    details: z.array(z.string()).default([]),
     tagline: z.string(),
     active: z.boolean().default(true),
     order: z.number().default(1),
     image: z.string().optional(),
+    fallbackImage: z.string().optional(),
     note: z.string().optional(),
     plans: z.array(planSchema).optional()
   })

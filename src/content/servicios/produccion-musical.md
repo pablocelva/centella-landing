@@ -1,9 +1,9 @@
 ---
 title: "Producción Musical"
-number: "01"
 summary: "Transformamos maquetas y conceptos en obras musicales terminadas con identidad sonora propia y rigor técnico."
 tagline: "Producción, composición, arreglos y dirección artística."
-image: "/images-estudio/estudio-4.jpeg"
+image: "https://res.cloudinary.com/sons84od/image/upload/v1797526287/centella/servicios/pzy8uixvvt7fxrzdspkp.jpg"
+fallbackImage: "/images-estudio/estudio-4.jpeg"
 details:
   - "Dirección artística y conceptual: Definición de la estética, referencias sonoras y lineamientos creativos."
   - "Desarrollo musical y arreglos: Composición y estructuración armónico-rítmica, desarrollo de partes instrumentales y definición de la estructura de la canción."
@@ -14,7 +14,7 @@ details:
 note: "*La mezcla y la masterización se cotizan por separado, de acuerdo con los requerimientos de cada proyecto."
 plans:
   - name: "Producción estándar"
-    sessions: "7 sesiones (24 horas)"
+    scope: "7 sesiones (24 horas)"
     description: "Sesión de compo/maqueta, arreglo, grabación, edición y cierre"
     basePrice: "$500.000"
     promoMixPrice: "$135.000"
@@ -28,7 +28,7 @@ plans:
     profile:
       - Artista que tiene una composición en proceso (guitarra/piano y voz) sin maqueta básica, necesita terminar de componer, arreglar y definir el concepto, grabar y editar.
   - name: "Producción sencilla"
-    sessions: "7 sesiones (20 horas)"
+    scope: "7 sesiones (20 horas)"
     description: "Sesión montaje de maqueta, arreglos, grabación, edición y cierre"
     basePrice: "$400.000"
     promoMixPrice: "$135.000"

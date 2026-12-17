@@ -5,7 +5,6 @@ import { servicioSchema, type ServicioItem } from '../schemas';
 
 interface SupabaseServicioRow {
   slug: string;
-  number: string;
   title: string;
   tagline: string;
   summary: string;
@@ -13,7 +12,6 @@ interface SupabaseServicioRow {
   image: string | null;
   note: string | null;
   plans: unknown;
-  body: string | null;
   active: boolean | null;
   order: number | null;
 }
@@ -21,7 +19,6 @@ interface SupabaseServicioRow {
 function mapSupabaseRow(row: SupabaseServicioRow): ServicioItem | null {
   const parsed = servicioSchema.safeParse({
     slug: row.slug,
-    number: row.number,
     title: row.title,
     tagline: row.tagline,
     summary: row.summary,
@@ -29,7 +26,6 @@ function mapSupabaseRow(row: SupabaseServicioRow): ServicioItem | null {
     image: row.image ?? undefined,
     note: row.note ?? undefined,
     plans: Array.isArray(row.plans) && row.plans.length > 0 ? row.plans : undefined,
-    body: row.body ?? '',
     active: row.active ?? true,
     order: row.order ?? 1,
   });
@@ -49,15 +45,14 @@ async function getLocalServicios(): Promise<ServicioItem[]> {
     .map((entry) =>
       servicioSchema.parse({
         slug: entry.id,
-        number: entry.data.number,
         title: entry.data.title,
         tagline: entry.data.tagline,
         summary: entry.data.summary,
         details: entry.data.details,
         image: entry.data.image,
+        fallbackImage: entry.data.fallbackImage,
         note: entry.data.note,
         plans: entry.data.plans,
-        body: entry.body ?? '',
         active: entry.data.active,
         order: entry.data.order,
       })
@@ -95,8 +90,12 @@ export async function getServicios(options: GetServiciosOptions = {}): Promise<S
         for (const row of data as SupabaseServicioRow[]) {
           const mapped = mapSupabaseRow(row);
           if (!mapped) continue;
+          const localMatch = bySlug.get(mapped.slug);
           if (mapped.active || includeInactive) {
-            bySlug.set(mapped.slug, mapped);
+            bySlug.set(mapped.slug, {
+              ...mapped,
+              fallbackImage: localMatch?.fallbackImage ?? localMatch?.image,
+            });
           } else {
             bySlug.delete(mapped.slug);
           }

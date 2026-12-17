@@ -1,9 +1,9 @@
 ---
 title: "Consultoría y desarrollo de proyectos musicales"
-number: "03"
 summary: "Dirigido a artistas que tienen canciones en proceso, material grabado o ideas que quieren desarrollar, pero necesitan orientación para definir cómo continuar. Una instancia para quienes buscan una mirada externa que les ayude a reconocer las necesidades de su proyecto y explorar nuevas posibilidades musicales, artísticas y conceptuales."
 tagline: "Orientación estratégica, mirada externa y desarrollo artístico."
 image: "/images-estudio/estudio-2.jpeg"
+fallbackImage: "/images-estudio/estudio-2.jpeg"
 details:
   - "Revisión del estado actual: Revisamos el estado actual del proyecto, canciones en proceso, material grabado o maquetas en desarrollo."
   - "Identificación de necesidades: Diagnóstico técnico y artístico para reconocer las necesidades concretas de tu obra."

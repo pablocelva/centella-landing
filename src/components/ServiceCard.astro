@@ -1,48 +1,50 @@
 ---
-import { Image } from 'astro:assets';
-import { resolveServiceStudioImage } from '../utils/images';
+import SmartCoverImage from './SmartCoverImage.astro';
 import styles from './ServiceCard.module.css';
 
 interface Props {
   id?: string;
   slug?: string;
-  number: string;
   title: string;
   summary: string;
   tagline: string;
-  details: string[];
   image?: string;
+  fallbackImage?: string;
   hasPlans?: boolean;
 }
 
-const { id, slug, number, title, summary, tagline, details, image, hasPlans = false } = Astro.props;
+const { id, slug, title, summary, tagline, image, fallbackImage, hasPlans = false } = Astro.props;
 const targetSlug = slug || id;
-const resolvedImage = resolveServiceStudioImage(targetSlug || '', image);
+const displayImage = image || fallbackImage;
 ---
 
-<article class:list={[styles.card, { [styles.cardWithImage]: Boolean(resolvedImage) }]} id={id}>
-  {resolvedImage && (
+<article class:list={[styles.card, { [styles.cardWithImage]: Boolean(displayImage) }]} id={id}>
+  {displayImage && (
     <div class={styles.imageCol}>
       {targetSlug ? (
         <a href={`/servicios/${targetSlug}`} class={styles.imageLink} tabindex="-1" aria-hidden="true">
-          <Image
-            src={resolvedImage}
+          <SmartCoverImage
+            src={displayImage}
+            fallbackSrc={fallbackImage}
             alt={title}
             width={520}
-            format="webp"
+            height={780}
+            sizes="(max-width: 640px) 92vw, 220px"
             quality={80}
-            loading="lazy"
+            loading="eager"
             class={styles.cardImage}
           />
         </a>
       ) : (
-        <Image
-          src={resolvedImage}
+        <SmartCoverImage
+          src={displayImage}
+          fallbackSrc={fallbackImage}
           alt={title}
           width={520}
-          format="webp"
+          height={780}
+          sizes="(max-width: 640px) 92vw, 220px"
           quality={80}
-          loading="lazy"
+          loading="eager"
           class={styles.cardImage}
         />
       )}

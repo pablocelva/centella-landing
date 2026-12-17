@@ -1,41 +1,31 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import ProjectsCarousel from '../../components/ProjectsCarousel.astro';
 import ContactBanner from '../../components/ContactBanner.astro';
-import { getCollection, render } from 'astro:content';
+import SmartCoverImage from '../../components/SmartCoverImage.astro';
 import { getServicios } from '../../lib/data/servicios';
-import { resolveServiceStudioImage } from '../../utils/images';
 import styles from './servicio.module.css';
 
 export async function getStaticPaths() {
   const servicios = await getServicios();
-  const localEntries = await getCollection('servicios');
-  const localBySlug = new Map(localEntries.map((e) => [e.id, e]));
 
   return servicios.map((servicio) => ({
     params: { slug: servicio.slug },
     props: {
       servicio: {
         id: servicio.slug,
-        body: servicio.body,
         data: servicio,
       },
-      localEntry: localBySlug.get(servicio.slug),
     },
   }));
 }
 
-const { servicio, localEntry } = Astro.props;
+const { servicio } = Astro.props;
 const { data } = servicio;
-const rendered = localEntry ? await render(localEntry) : null;
-const Content = rendered?.Content;
 
 const plans = data.plans || [];
 const hasPlans = plans.length > 0;
-const hasMarkdownContent = Boolean(Content && servicio.body && servicio.body.trim().length > 0);
 const serviceImage = data.image || '/images-estudio/estudio-2.jpeg';
-const resolvedServiceImage = resolveServiceStudioImage(servicio.id, serviceImage);
 ---
 
 <Layout
@@ -98,38 +88,22 @@ const resolvedServiceImage = resolveServiceStudioImage(servicio.id, serviceImage
             {data.note}
           </div>
         )}
-
-        {hasMarkdownContent && Content && (
-          <div class={styles.markdownBody}>
-            <Content />
-          </div>
-        )}
       </section>
 
       <!-- Right Column: Studio / Production Image -->
       <div class={styles.imageCard}>
-        {resolvedServiceImage ? (
-          <Image
-            src={resolvedServiceImage}
-            alt={`Entorno de producción para ${data.title}`}
-            width={900}
-            format="webp"
-            quality={82}
-            loading="eager"
-            fetchpriority="high"
-            class={styles.serviceImage}
-          />
-        ) : (
-          <img
-            src={serviceImage}
-            alt={`Entorno de producción para ${data.title}`}
-            width="900"
-            height="675"
-            loading="eager"
-            fetchpriority="high"
-            class={styles.serviceImage}
-          />
-        )}
+        <SmartCoverImage
+          src={serviceImage}
+          fallbackSrc={data.fallbackImage}
+          alt={`Entorno de producción para ${data.title}`}
+          width={900}
+          height={675}
+          sizes="(max-width: 960px) 100vw, 520px"
+          quality={82}
+          loading="eager"
+          fetchpriority="high"
+          class={styles.serviceImage}
+        />
       </div>
     </div>
 
@@ -150,8 +124,8 @@ const resolvedServiceImage = resolveServiceStudioImage(servicio.id, serviceImage
               <div class={styles.planTop}>
                 <div>
                   <h3 class={styles.planName}>{plan.name}</h3>
-                  {(plan.subtitle || plan.sessions) && (
-                    <span class={styles.planSessions}>{plan.subtitle || plan.sessions}</span>
+                  {plan.scope && (
+                    <span class={styles.planSessions}>{plan.scope}</span>
                   )}
                 </div>
               </div>

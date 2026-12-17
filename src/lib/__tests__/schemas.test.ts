@@ -38,20 +38,32 @@ describe('CMS Zod Schemas (V2)', () => {
     expect(result.success).toBe(false);
   });
 
-  it('valida un servicio con detalles y aplica defaults', () => {
+  it('valida un servicio V2 con planes (scope + precios opcionales) y aplica defaults', () => {
     const result = servicioSchema.safeParse({
       slug: 'mezcla',
-      number: '02',
       title: 'Mezcla',
       tagline: 'INGENIERÍA DE SONIDO',
       summary: 'Mezcla profesional estéreo y stems.',
       details: ['Balance tonal', 'Espacialidad estéreo'],
+      note: '*Nota de prueba',
+      plans: [
+        {
+          name: 'Mezcla estándar',
+          scope: 'Hasta 40 pistas de audio',
+          description: 'Plan completo',
+          basePrice: '$150.000',
+          bulkLabel: 'DE 3 EN ADELANTE:',
+          bulkPrice: '$135.000',
+        },
+      ],
     });
 
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.active).toBe(true);
       expect(result.data.details).toHaveLength(2);
+      expect(result.data.plans?.[0].scope).toBe('Hasta 40 pistas de audio');
+      expect(result.data.plans?.[0].highlight).toBe(false);
     }
   });
 });

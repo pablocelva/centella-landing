@@ -8,7 +8,6 @@ vi.mock('astro:content', () => ({
           id: 'mezcla',
           body: '',
           data: {
-            number: '02',
             title: 'Mezcla Local',
             tagline: 'INGENIERÍA',
             summary: 'Resumen local',
@@ -71,7 +70,6 @@ describe('Data Repositories (Supabase merge + Local fallback)', () => {
             data: [
               {
                 slug: 'mezcla',
-                number: '02',
                 title: 'Mezcla Editada en Supabase',
                 tagline: 'INGENIERÍA',
                 summary: 'Resumen remoto',
@@ -79,13 +77,11 @@ describe('Data Repositories (Supabase merge + Local fallback)', () => {
                 image: null,
                 note: null,
                 plans: [],
-                body: '',
                 active: true,
                 order: 1,
               },
               {
                 slug: 'prueba-oculta',
-                number: '04',
                 title: 'Prueba Oculta',
                 tagline: 'TEST',
                 summary: 'No debe verse en público',
@@ -93,7 +89,6 @@ describe('Data Repositories (Supabase merge + Local fallback)', () => {
                 image: null,
                 note: null,
                 plans: [],
-                body: '',
                 active: false,
                 order: 4,
               },

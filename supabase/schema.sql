@@ -111,7 +111,6 @@ CREATE POLICY "proyectos_admin_delete"
 CREATE TABLE IF NOT EXISTS public.servicios (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   slug TEXT NOT NULL UNIQUE,
-  number TEXT NOT NULL,
   title TEXT NOT NULL,
   tagline TEXT NOT NULL,
   summary TEXT NOT NULL,
@@ -119,7 +118,6 @@ CREATE TABLE IF NOT EXISTS public.servicios (
   image TEXT,
   note TEXT,
   plans JSONB NOT NULL DEFAULT '[]'::jsonb,
-  body TEXT NOT NULL DEFAULT '',
   active BOOLEAN NOT NULL DEFAULT TRUE,
   "order" INTEGER NOT NULL DEFAULT 1,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

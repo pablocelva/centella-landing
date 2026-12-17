@@ -1,19 +1,16 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
 import ContactBanner from '../../components/ContactBanner.astro';
+import SmartCoverImage from '../../components/SmartCoverImage.astro';
 import { getServicios } from '../../lib/data/servicios';
-import { resolveServiceStudioImage } from '../../utils/images';
 import styles from './servicios.module.css';
 
 const activeServices = await getServicios();
 
 // Consultoría como servicio principal destacado en jerarquía visual
 const consultoriaService = activeServices.find(s => s.slug.includes('consultoria'));
-const consultoriaImg = consultoriaService
-  ? resolveServiceStudioImage(consultoriaService.slug, consultoriaService.image)
-  : undefined;
+const consultoriaImgSrc = consultoriaService?.image || consultoriaService?.fallbackImage || '/images-estudio/estudio-2.jpeg';
 
 // Otros servicios específicos (Producción y Mezcla) para el grid en 2 columnas
 const specificServices = activeServices.filter(s => !s.slug.includes('consultoria'));
@@ -44,12 +41,11 @@ const specificServices = activeServices.filter(s => !s.slug.includes('consultori
           <ServiceCard
             id={servicio.slug}
             slug={servicio.slug}
-            number={servicio.number}
             title={servicio.title}
             summary={servicio.summary}
             tagline={servicio.tagline}
-            details={servicio.details}
             image={servicio.image}
+            fallbackImage={servicio.fallbackImage}
             hasPlans={Boolean(servicio.plans && servicio.plans.length > 0)}
           />
         ))}
@@ -60,12 +56,11 @@ const specificServices = activeServices.filter(s => !s.slug.includes('consultori
     {consultoriaService && (
       <section class={styles.featuredSection} aria-labelledby="consultoria-heading" id="consultoria-section">
         <div class={styles.sectionHeader}>
-          {/* <span class={styles.featuredNumber}>[{consultoriaService.number}]</span> */}
           <span class={styles.featuredTagline}>{consultoriaService.tagline}</span>
         </div>
 
         <article class={styles.customQuoteBox}>
-          {consultoriaImg && (
+          {consultoriaImgSrc && (
             <div class={styles.customQuoteImageCol}>
               <a
                 href={`/servicios/${consultoriaService.slug}`}
@@ -73,13 +68,15 @@ const specificServices = activeServices.filter(s => !s.slug.includes('consultori
                 tabindex="-1"
                 aria-hidden="true"
               >
-                <Image
-                  src={consultoriaImg}
+                <SmartCoverImage
+                  src={consultoriaImgSrc}
+                  fallbackSrc={consultoriaService.fallbackImage}
                   alt={consultoriaService.title}
                   width={640}
-                  format="webp"
+                  height={427}
+                  sizes="(max-width: 1024px) 92vw, 280px"
                   quality={80}
-                  loading="lazy"
+                  loading="eager"
                   class={styles.customQuoteImage}
                 />
               </a>

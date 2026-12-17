@@ -57,7 +57,6 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     .upsert(
       {
         slug: s.slug,
-        number: s.number,
         title: s.title,
         tagline: s.tagline,
         summary: s.summary,
@@ -65,7 +64,6 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         image: s.image ?? null,
         note: s.note ?? null,
         plans: s.plans ?? [],
-        body: s.body,
         active: s.active,
         order: s.order,
       },
