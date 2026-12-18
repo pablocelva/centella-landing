@@ -28,8 +28,16 @@ const contactEmail = "acaballerogonz@gmail.com";
         <h2 id="form-heading" class={styles.sectionHeader}>FORMULARIO DE CONTACTO</h2>
         <!-- <h2 id="form-heading" class={styles.sectionHeader}>[01] FORMULARIO DE REQUERIMIENTOS</h2> -->
         
-        <form id="contactForm" action="#" method="POST">
+        <form id="contactForm" action="/api/contact" method="POST">
           <div style="display: flex; flex-direction: column; gap: 20px;">
+            <input
+              type="text"
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+              style="position: absolute; left: -9999px; width: 1px; height: 1px;"
+            />
             <div class={styles.formGroup}>
               <label for="name" class={styles.label}>Nombre o Nombre de Banda / Artista *</label>
               <input type="text" id="name" name="name" required class={styles.input} placeholder="Tu nombre o el de tu proyecto" />
@@ -55,9 +63,16 @@ const contactEmail = "acaballerogonz@gmail.com";
               <textarea id="message" name="message" required class={styles.textarea} placeholder="Cuéntame sobre tu música, tu proyecto, número de canciones, instrumentos y fecha estimada de entrega..."></textarea>
             </div>
 
-            <button type="submit" class={styles.submitBtn}>
+            <button type="submit" id="contactSubmitBtn" class={styles.submitBtn}>
               ENVIAR MENSAJE &rarr;
             </button>
+            <p
+              id="contactFormStatus"
+              role="status"
+              aria-live="polite"
+              hidden
+              style="font-family: var(--font-mono); font-size: 12px; padding: 12px 14px; border: 1px solid var(--border-strong); background: var(--bg-canvas);"
+            ></p>
           </div>
         </form>
       </section>
@@ -159,16 +174,62 @@ const contactEmail = "acaballerogonz@gmail.com";
       textarea.value = `Hola, me interesa cotizar la modalidad: ${planParam}.\n`;
     }
 
-    if (form) {
-      form.addEventListener('submit', (evt) => {
+    if (form && !form.dataset.bound) {
+      form.dataset.bound = 'true';
+      const submitBtn = document.getElementById('contactSubmitBtn');
+      const statusEl = document.getElementById('contactFormStatus');
+
+      form.addEventListener('submit', async (evt) => {
         evt.preventDefault();
-        alert('¡Gracias por comunicarte! Tu mensaje ha sido registrado.');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'ENVIANDO...';
+        }
+        if (statusEl) statusEl.hidden = true;
+
+        const fd = new FormData(form);
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: String(fd.get('name') ?? ''),
+              email: String(fd.get('email') ?? ''),
+              service: String(fd.get('service') ?? ''),
+              message: String(fd.get('message') ?? ''),
+              website: String(fd.get('website') ?? ''),
+            }),
+          });
+          const data = await res.json();
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.style.borderColor = res.ok ? 'var(--border-strong)' : '#9b2c2c';
+            statusEl.style.color = res.ok ? 'var(--text-main)' : '#9b2c2c';
+            statusEl.textContent = res.ok
+              ? (data.message || 'Mensaje enviado correctamente. Te responderé pronto.')
+              : (data.error || 'No se pudo enviar el mensaje.');
+          }
+          if (res.ok) form.reset();
+        } catch {
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.style.borderColor = '#9b2c2c';
+            statusEl.style.color = '#9b2c2c';
+            statusEl.textContent = 'Error de conexión. Intenta nuevamente o escríbeme por WhatsApp.';
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'ENVIAR MENSAJE →';
+          }
+        }
       });
     }
 
-    if (btn && toast) {
+    if (btn && toast && !btn.dataset.bound) {
+      btn.dataset.bound = 'true';
       btn.addEventListener('click', () => {
-        navigator.clipboard.writeText('contacto@estudiocentella.cl').then(() => {
+        navigator.clipboard.writeText('acaballerogonz@gmail.com').then(() => {
           toast.style.display = 'block';
           setTimeout(() => {
             toast.style.display = 'none';
